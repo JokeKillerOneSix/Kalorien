@@ -8,3 +8,5 @@ Kostenlose PWA zum Kalorien- und Eiweiß-Tracking. Kein Server, keine Anmeldung 
 - Gewichtsverlauf, Wochenübersicht, Backup als JSON-Datei
 
 Veröffentlichen: alle Dateien in ein GitHub-Repository laden und unter Settings → Pages „Deploy from a branch“ (main, / root) wählen.
+
+Live: https://jokekilleronesix.github.io/kalorien/
