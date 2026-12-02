@@ -276,9 +276,11 @@ function renderToday(main) {
         }).join('')}</ul>` : ''}
         <button class="btn" data-add="${m.id}">＋ Hinzufügen</button>
       </section>`;
-    }).join('')}`;
+    }).join('')}
+    ${k === dateKey() ? ideaCardHtml(k) : ''}`;
 
   bindMascotCard(main, k);
+  bindIdeaCard(main, k);
   $('#dPrev').onclick = () => { state.date = addDays(state.date, -1); renderMain(); };
   $('#dNext').onclick = () => { state.date = addDays(state.date, 1); renderMain(); };
   $('#dToday').onclick = () => { state.date = dateKey(); renderMain(); };
@@ -838,6 +840,7 @@ function renderMore(main) {
     <section class="card">
       <h3>🍲 Rezepte</h3>
       ${recipes.length ? `<ul class="list">${recipes.map((f) => foodItem(f, `data-food="${f.id}"`)).join('')}</ul>` : '<p class="empty">Noch keine Rezepte. Lege z. B. dein Lieblings-Chili an – Zutaten rein, Portionen festlegen, fertig.</p>'}
+      <button class="btn primary" id="browseIdeas">💡 Rezeptideen ansehen (350)</button>
       <button class="btn" id="newRecipe">＋ Neues Rezept</button>
     </section>
 
@@ -864,6 +867,7 @@ function renderMore(main) {
   $('#editProfile').onclick = () => pushScreen(profileScreen());
   bindMascotSettings(main, () => { const y = window.scrollY; renderMain(); window.scrollTo(0, y); });
   $('#newRecipe').onclick = () => pushScreen(recipeScreen(null));
+  $('#browseIdeas').onclick = () => pushScreen(ideasScreen({}));
   $('#newFood').onclick = () => pushScreen(manualScreen({ mode: 'favorite' }));
   on(main, '[data-food]', 'click', (e, el) => {
     const f = db.foods.find((x) => x.id === el.dataset.food);
@@ -884,7 +888,7 @@ function renderMore(main) {
 // ================= Hinzufügen-Ablauf =================
 function openAddFor(meal) {
   const mealName = MEALS.find((m) => m.id === meal).name;
-  pushScreen(sourceScreen(`${mealName} hinzufügen`, (food) => amountScreen(food, { mode: 'log', meal, date: state.date })));
+  pushScreen(sourceScreen(`${mealName} hinzufügen`, (food) => amountScreen(food, { mode: 'log', meal, date: state.date }), { meal, date: state.date }));
 }
 
 // Gemeinsamer Auswahl-Bildschirm. makeNext(food) liefert den nächsten Screen.
@@ -900,6 +904,7 @@ function sourceScreen(title, makeNext, opts = {}) {
           <button class="bigchoice" id="sFav"><span>⭐</span>Favoriten &amp; Rezepte</button>
           <button class="bigchoice" id="sManual"><span>✏️</span>Von Hand</button>
         </div>
+        ${opts.meal ? `<button class="btn ideabtn" id="sIdeas">💡 Rezeptideen für ${esc(MEALS.find((m) => m.id === opts.meal).name)} <span class="muted small">(350 Rezepte)</span></button>` : ''}
         ${!opts.noRecent && recent.length ? `<h3 style="margin-bottom:6px">Zuletzt gegessen</h3>
           <ul class="list">${recent.map((f, i) => `<li><button class="item" data-recent="${i}">
             <div class="item-main"><div class="item-name">${esc(f.name)}</div>
@@ -909,6 +914,7 @@ function sourceScreen(title, makeNext, opts = {}) {
       $('#sSearch').onclick = () => pushScreen(searchScreen(makeNext));
       $('#sFav').onclick = () => pushScreen(favPickScreen(makeNext));
       $('#sManual').onclick = () => pushScreen(manualScreen({ mode: 'pick', makeNext }));
+      if (opts.meal) $('#sIdeas').onclick = () => pushScreen(ideasScreen({ meal: opts.meal, date: opts.date }));
       on(body, '[data-recent]', 'click', (e, el) => pushScreen(makeNext(recent[+el.dataset.recent])));
     }
   };
