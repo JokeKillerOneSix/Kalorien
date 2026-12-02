@@ -1,11 +1,12 @@
 // Service Worker: macht die App offline nutzbar.
 // Bei Änderungen an der App die Versionsnummer erhöhen.
-const CACHE = 'kalorien-v1';
+const CACHE = 'kalorien-v2';
 const ASSETS = [
   './',
   'index.html',
   'style.css',
   'app.js',
+  'goals.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

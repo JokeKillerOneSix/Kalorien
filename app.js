@@ -43,20 +43,27 @@ function mondayOf(k) { const d = parseKey(k); const wd = (d.getDay() + 6) % 7; r
 // ================= Datenhaltung =================
 function defaultDb() {
   return {
-    version: 1,
-    settings: { kcalGoal: 2900, proteinGoal: 180, lastExport: null },
+    version: 2,
+    profile: null, // Profil + berechnete Ziele (wird beim ersten Start eingerichtet)
+    settings: { lastExport: null },
     days: {},     // { "2026-12-02": [Eintrag, ...] }
     foods: [],    // Favoriten & Rezepte
     weights: []   // [{ date, kg }]
   };
 }
+function migrateDb(d) {
+  const def = defaultDb();
+  const out = { ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) } };
+  // Alte feste Ziele (Version 1) entfernen – alles kommt jetzt aus dem Profil
+  delete out.settings.kcal; delete out.settings.protein;
+  delete out.exportedAt; delete out.app;
+  out.version = 2;
+  return out;
+}
 function loadDb() {
   try {
     const d = JSON.parse(localStorage.getItem(STORE_KEY));
-    if (d && d.version) {
-      const def = defaultDb();
-      return { ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) } };
-    }
+    if (d && d.version) return migrateDb(d);
   } catch (e) { console.warn(e); }
   return defaultDb();
 }
@@ -79,6 +86,13 @@ function sumNutr(list) {
 }
 const dayEntries = (k) => db.days[k] || [];
 const dayTotals = (k) => sumNutr(dayEntries(k));
+const goalsNow = () => (db.profile && db.profile.goals) || { kcal: 0, protein: 0 };
+function sortedWeights() { return [...db.weights].sort((a, b) => a.date.localeCompare(b.date)); }
+function currentWeight() {
+  const w = sortedWeights();
+  return w.length ? w[w.length - 1].kg : (db.profile ? db.profile.weightKg : null);
+}
+const DISCLAIMER = 'Alle Werte sind Schätzungen auf Basis allgemeiner Formeln und ersetzen keine ärztliche oder ernährungsfachliche Beratung. Bei Vorerkrankungen, in Schwangerschaft und Stillzeit, unter 18 Jahren oder bei Essstörungen sprich bitte vorher mit deiner Ärztin oder deinem Arzt.';
 
 // Lebensmittel-Daten aus beliebigem Objekt extrahieren (für Einträge, Favoriten, Zutaten)
 function foodData(src) {
@@ -185,8 +199,10 @@ $$('.tabbar button').forEach((b) => b.addEventListener('click', () => {
 }));
 
 function renderMain() {
-  $('#title').textContent = TITLES[state.tab];
   const main = $('#main');
+  if (!db.profile) { document.body.classList.add('onboarding'); renderOnboarding(main); return; }
+  document.body.classList.remove('onboarding');
+  $('#title').textContent = TITLES[state.tab];
   ({ today: renderToday, week: renderWeek, weight: renderWeight, more: renderMore })[state.tab](main);
 }
 
@@ -209,9 +225,9 @@ function progressBar(label, val, goal, unit, cls) {
 function renderToday(main) {
   const k = state.date;
   const t = dayTotals(k);
-  const s = db.settings;
+  const s = goalsNow();
   const entries = dayEntries(k);
-  $('#title').textContent = k === dateKey() ? 'Heute' : 'Tagebuch';
+  $('#title').textContent = k === dateKey() ? `Hallo ${db.profile.name} 👋` : 'Tagebuch';
 
   main.innerHTML = `
     <div class="datenav">
@@ -220,8 +236,8 @@ function renderToday(main) {
       <button class="btn-icon" id="dNext" aria-label="Nächster Tag">›</button>
     </div>
     <section class="card">
-      ${progressBar('Kalorien', t.kcal, s.kcalGoal, 'kcal', 'kcal')}
-      ${progressBar('Eiweiß', t.protein, s.proteinGoal, 'g', 'protein')}
+      ${progressBar('Kalorien', t.kcal, s.kcal, 'kcal', 'kcal')}
+      ${progressBar('Eiweiß', t.protein, s.protein, 'g', 'protein')}
       <div class="macros">
         <div><b>${fmt(t.carbs)} g</b><span>Kohlenhydrate</span></div>
         <div><b>${fmt(t.fat)} g</b><span>Fett</span></div>
@@ -260,7 +276,7 @@ function renderToday(main) {
 function renderWeek(main) {
   const start = state.week;
   const days = Array.from({ length: 7 }, (_, i) => addDays(start, i));
-  const s = db.settings;
+  const s = goalsNow();
   const rows = days.map((k) => ({ k, n: dayTotals(k), has: dayEntries(k).length > 0 }));
   const withData = rows.filter((r) => r.has);
   const avg = (key) => withData.length ? withData.reduce((a, r) => a + r.n[key], 0) / withData.length : 0;
@@ -280,8 +296,8 @@ function renderWeek(main) {
       <h3>Durchschnitt pro Tag</h3>
       ${withData.length ? `
       <div class="stats">
-        <div class="stat k"><b>${fmt(avg('kcal'))}</b><span>kcal (Ziel ${fmt(s.kcalGoal)})</span></div>
-        <div class="stat p"><b>${fmt(avg('protein'))} g</b><span>Eiweiß (Ziel ${fmt(s.proteinGoal)} g)</span></div>
+        <div class="stat k"><b>${fmt(avg('kcal'))}</b><span>kcal (Ziel ${fmt(s.kcal)})</span></div>
+        <div class="stat p"><b>${fmt(avg('protein'))} g</b><span>Eiweiß (Ziel ${fmt(s.protein)} g)</span></div>
         <div class="stat"><b>${fmt(avg('carbs'))} g</b><span>Kohlenhydrate</span></div>
         <div class="stat"><b>${fmt(avg('fat'))} g</b><span>Fett</span></div>
       </div>
@@ -290,12 +306,12 @@ function renderWeek(main) {
     </section>
     <section class="card">
       <h3>Kalorien</h3>
-      ${barChart(rows.map((r) => r.n.kcal), s.kcalGoal, 'var(--green)', days)}
+      ${barChart(rows.map((r) => r.n.kcal), s.kcal, 'var(--green)', days)}
       <div class="legend"><span><i style="background:var(--green)"></i>kcal</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
     </section>
     <section class="card">
       <h3>Eiweiß</h3>
-      ${barChart(rows.map((r) => r.n.protein), s.proteinGoal, 'var(--blue)', days)}
+      ${barChart(rows.map((r) => r.n.protein), s.protein, 'var(--blue)', days)}
       <div class="legend"><span><i style="background:var(--blue)"></i>Eiweiß (g)</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
     </section>
     <section class="card">
@@ -304,8 +320,8 @@ function renderWeek(main) {
         <tr><th>Tag</th><th>kcal</th><th>Eiweiß</th><th>KH</th><th>Fett</th></tr>
         ${rows.map((r) => `<tr class="${r.has ? '' : 'nodata'}">
           <td>${parseKey(r.k).toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric' })}</td>
-          <td class="${r.has ? (r.n.kcal > s.kcalGoal * 1.05 ? 'warn' : '') : ''}">${r.has ? fmt(r.n.kcal) : '–'}</td>
-          <td class="${r.has && r.n.protein >= s.proteinGoal ? 'ok' : ''}">${r.has ? fmt(r.n.protein) : '–'}</td>
+          <td class="${r.has ? (r.n.kcal > s.kcal * 1.05 ? 'warn' : '') : ''}">${r.has ? fmt(r.n.kcal) : '–'}</td>
+          <td class="${r.has && r.n.protein >= s.protein ? 'ok' : ''}">${r.has ? fmt(r.n.protein) : '–'}</td>
           <td>${r.has ? fmt(r.n.carbs) : '–'}</td>
           <td>${r.has ? fmt(r.n.fat) : '–'}</td>
         </tr>`).join('')}
@@ -340,29 +356,74 @@ function barChart(values, goal, color, days) {
   </svg>`;
 }
 
-// ---------- Gewicht ----------
+// ---------- Gewicht & Fortschritt ----------
+const GOALS = {
+  lose: { label: 'Abnehmen', icon: '📉', desc: 'Körperfett reduzieren' },
+  maintain: { label: 'Gewicht halten', icon: '⚖️', desc: 'Aktuelles Gewicht beibehalten' },
+  gain: { label: 'Muskeln aufbauen', icon: '💪', desc: 'Mit leichtem Kalorienüberschuss' }
+};
+const fmtLong = (k) => parseKey(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+const fmtRate = (r) => `${r > 0 ? '+' : r < 0 ? '−' : ''}${fmt(Math.abs(r), 2)} kg/Woche`;
+
+function progressCard() {
+  const p = db.profile, G = goalsNow(), cw = currentWeight(), today = dateKey();
+  const start = p.startWeight;
+  const diff = Math.round((cw - start) * 10) / 10;
+  const good = (p.goal === 'lose' && diff < 0) || (p.goal === 'gain' && diff > 0) || (p.goal === 'maintain' && Math.abs(diff) <= 1.5);
+  let html = `<section class="card">
+    <div class="card-head"><h3>🏁 Fortschritt</h3><span class="sum">${GOALS[p.goal].icon} ${GOALS[p.goal].label}</span></div>
+    <div class="bignum ${good ? 'ok' : ''}">${diff < 0 ? '−' : diff > 0 ? '+' : '±'}${fmt(Math.abs(diff), 1)} kg</div>
+    <p class="muted" style="margin:2px 0 12px">${diff < 0 ? 'abgenommen' : diff > 0 ? 'zugenommen' : 'unverändert'} seit ${esc(fmtDay(p.startDate, true))} · Start ${fmt(start, 1)} kg → jetzt <b style="color:var(--text)">${fmt(cw, 1)} kg</b></p>`;
+
+  if (p.goal === 'maintain') {
+    html += `<p class="hint">Ziel: rund ${fmt(start, 1)} kg halten. Schwankungen von 1–2 kg (Wasser, Salz, Verdauung) sind völlig normal.</p>`;
+  } else {
+    const total = Math.abs(p.targetKg - start);
+    const done = p.goal === 'lose' ? start - cw : cw - start;
+    const pct = total > 0 ? Math.max(0, Math.min(100, (done / total) * 100)) : 100;
+    const remaining = Math.round((p.goal === 'lose' ? cw - p.targetKg : p.targetKg - cw) * 10) / 10;
+    html += `<div class="track"><div class="fill" style="width:${pct}%;background:var(--yellow)"></div></div>
+      <div class="progress-sub">${fmt(pct)} % geschafft · Ziel ${fmt(p.targetKg, 1)} kg</div>`;
+    if (remaining <= 0) {
+      html += `<p style="margin:14px 0 10px"><b>🎉 Ziel erreicht – stark!</b> Möchtest du jetzt dein Gewicht halten?</p>
+        <button class="btn primary" id="toMaintain">Auf „Gewicht halten“ umstellen</button>`;
+    } else {
+      const tr = trendForecast(db.weights, p.targetKg, today);
+      const trendTxt = !tr ? 'Nach ca. einer Woche mit mind. 3 Wiegungen'
+        : tr.date ? `${fmtLong(tr.date)} <span class="muted">(${fmtRate(tr.ratePerWeek)})</span>`
+        : `Gerade ${fmtRate(tr.ratePerWeek)} – dranbleiben, das schwankt! 💪`;
+      html += `<p style="margin:14px 0 6px"><b>Noch ${fmt(remaining, 1)} kg</b> bis zum Ziel.</p>
+        <table class="calc">
+          <tr><td>Dein Wunschdatum</td><td>${fmtLong(p.targetDate)}</td></tr>
+          <tr><td>Laut Plan</td><td>${G.planDate ? fmtLong(G.planDate) : '–'} <span class="muted">(${fmtRate(G.weeklyRate)})</span></td></tr>
+          <tr><td>Laut deinem Trend</td><td>${trendTxt}</td></tr>
+        </table>`;
+    }
+  }
+  return html + '</section>';
+}
+
 function renderWeight(main) {
-  const sorted = [...db.weights].sort((a, b) => a.date.localeCompare(b.date));
+  const p = db.profile;
+  const sorted = sortedWeights();
   const last = sorted[sorted.length - 1];
   const range = state.weightRange;
   const from = range ? addDays(dateKey(), -range) : '0000';
   const inRange = sorted.filter((w) => w.date >= from);
-  let change = '';
-  if (inRange.length >= 2) {
-    const d = inRange[inRange.length - 1].kg - inRange[0].kg;
-    change = `<p class="hint">Veränderung im Zeitraum: <b class="${d <= 0 ? 'ok' : 'warn'}">${d > 0 ? '+' : ''}${fmt(d, 1)} kg</b></p>`;
-  }
+  const target = p.goal === 'maintain' ? null : p.targetKg;
 
   main.innerHTML = `
+    ${progressCard()}
     <section class="card">
       <h3>Gewicht eintragen</h3>
       <div class="fields2">
         <label class="field"><span>Gewicht (kg)</span>
-          <input class="input big" id="wKg" inputmode="decimal" placeholder="${last ? inputVal(last.kg) : '80,0'}" autocomplete="off"></label>
+          <input class="input big" id="wKg" inputmode="decimal" placeholder="${last ? inputVal(last.kg) : '70,0'}" autocomplete="off"></label>
         <label class="field"><span>Datum</span>
           <input class="input" id="wDate" type="date" value="${dateKey()}" max="${dateKey()}"></label>
       </div>
       <button class="btn primary" id="wSave">Speichern</button>
+      <p class="hint">Tipp: Am besten morgens nach dem Aufstehen wiegen, immer unter gleichen Bedingungen.</p>
     </section>
     <section class="card">
       <div class="card-head"><h3>Verlauf</h3>${last ? `<span class="sum">Aktuell ${fmt(last.kg, 1)} kg</span>` : ''}</div>
@@ -370,8 +431,8 @@ function renderWeight(main) {
         ${[[30, '30 Tage'], [90, '90 Tage'], [365, '1 Jahr'], [0, 'Alles']].map(([v, l]) =>
           `<button data-r="${v}" class="${range === v ? 'on' : ''}">${l}</button>`).join('')}
       </div>
-      ${inRange.length ? lineChart(inRange) : '<p class="empty">Noch keine Werte in diesem Zeitraum.</p>'}
-      ${change}
+      ${inRange.length ? lineChart(inRange, target) : '<p class="empty">Noch keine Werte in diesem Zeitraum.</p>'}
+      ${inRange.length ? `<div class="legend"><span><i style="background:var(--yellow)"></i>Gewicht</span>${target ? '<span><i style="background:var(--green)"></i>Zielgewicht</span>' : ''}</div>` : ''}
     </section>
     ${sorted.length ? `<section class="card"><h3>Alle Einträge</h3><ul class="list">
       ${[...sorted].reverse().map((w, i, arr) => {
@@ -391,6 +452,14 @@ function renderWeight(main) {
     db.weights = db.weights.filter((w) => w.date !== date);
     db.weights.push({ date, kg: Math.round(kg * 10) / 10 });
     save(); toast('Gewicht gespeichert'); renderMain();
+    checkAutoRecalc();
+  };
+  const tm = $('#toMaintain');
+  if (tm) tm.onclick = () => {
+    const cw = currentWeight();
+    Object.assign(db.profile, { goal: 'maintain', weightKg: cw, startWeight: cw, startDate: dateKey() });
+    db.profile.goals = calcGoals(db.profile, cw, dateKey());
+    save(); toast(`Neues Ziel: ${fmt(db.profile.goals.kcal)} kcal pro Tag`); renderMain();
   };
   on(main, '#wRange button', 'click', (e, el) => { state.weightRange = +el.dataset.r; renderMain(); });
   on(main, '[data-w]', 'click', (e, el) => {
@@ -401,12 +470,42 @@ function renderWeight(main) {
   });
 }
 
-function lineChart(points) {
+// Ziele automatisch neu berechnen, wenn sich das Gewicht um 5 kg verändert hat
+function checkAutoRecalc() {
+  const p = db.profile, cw = currentWeight();
+  if (!p || cw == null || !p.goals) return;
+  const changed = cw - p.goals.calcWeight;
+  if (Math.abs(changed) < 5) return;
+  const old = p.goals;
+  p.weightKg = cw;
+  p.goals = calcGoals(p, cw, dateKey());
+  save();
+  renderMain();
+  pushScreen({
+    title: 'Ziele angepasst',
+    render(body) {
+      const g = p.goals;
+      body.innerHTML = `
+        <p style="margin-top:0">Dein Gewicht hat sich seit der letzten Berechnung um <b>${changed > 0 ? '+' : '−'}${fmt(Math.abs(changed), 1)} kg</b> verändert${changed < 0 && p.goal === 'lose' ? ' – super gemacht! 🎉' : '.'} Deshalb wurden deine Ziele automatisch neu berechnet:</p>
+        <table class="calc">
+          <tr><td>Kalorien pro Tag</td><td>${fmt(old.kcal)} → <b class="ok">${fmt(g.kcal)} kcal</b></td></tr>
+          <tr><td>Eiweiß pro Tag</td><td>${fmt(old.protein)} → <b style="color:var(--blue)">${fmt(g.protein)} g</b></td></tr>
+          <tr><td>Gesamtverbrauch</td><td>${fmt(old.tdee)} → ${fmt(g.tdee)} kcal</td></tr>
+        </table>
+        ${goalNotes(p, g)}
+        <p class="hint">${DISCLAIMER}</p>
+        <button class="btn primary" id="okRecalc">Alles klar</button>`;
+      $('#okRecalc', body).onclick = closeSheet;
+    }
+  });
+}
+
+function lineChart(points, target) {
   const W = 340, H = 200, padL = 36, padR = 10, padT = 14, padB = 24;
-  const kgs = points.map((p) => p.kg);
+  const kgs = points.map((p) => p.kg).concat(target ? [target] : []);
   let min = Math.min(...kgs), max = Math.max(...kgs);
   if (max - min < 2) { const m = (max + min) / 2; min = m - 1; max = m + 1; }
-  min = Math.floor(min); max = Math.ceil(max);
+  min = Math.floor(min - 0.5); max = Math.ceil(max + 0.5);
   const t0 = parseKey(points[0].date).getTime();
   const t1 = parseKey(points[points.length - 1].date).getTime();
   const span = Math.max(t1 - t0, 1);
@@ -415,9 +514,11 @@ function lineChart(points) {
   const path = points.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.kg).toFixed(1)}`).join(' ');
   const ticks = [min, (min + max) / 2, max];
   const dl = (k) => parseKey(k).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' });
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Gewichtsverlauf">
     ${ticks.map((t) => `<line x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/>
       <text x="${padL - 6}" y="${y(t) + 4}" text-anchor="end">${fmt(t, 1)}</text>`).join('')}
+    ${target ? `<line x1="${padL}" x2="${W - padR}" y1="${y(target)}" y2="${y(target)}" stroke="var(--green)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="${W - padR}" y="${y(target) - 5}" text-anchor="end" style="fill:var(--green);font-weight:700">Ziel ${fmt(target, 1)} kg</text>` : ''}
     <path d="${path}" fill="none" stroke="var(--yellow)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
     ${points.length <= 60 ? points.map((p) => `<circle cx="${x(p.date)}" cy="${y(p.kg)}" r="3.5" fill="var(--yellow)"/>`).join('') : ''}
     <text x="${padL}" y="${H - 6}">${dl(points[0].date)}</text>
@@ -425,21 +526,285 @@ function lineChart(points) {
   </svg>`;
 }
 
+// ---------- Profil: Formular, Ergebnis, Einrichtung ----------
+function newDraft() {
+  const cw = currentWeight();
+  return { name: '', sex: '', age: '', heightCm: '', weightKg: cw ? inputVal(cw) : '', activity: 'low', training: 2,
+    goal: 'lose', targetKg: '', targetDate: '', proteinPerKg: 1.8 };
+}
+function draftFromProfile(p) {
+  return { name: p.name, sex: p.sex, age: String(p.age), heightCm: String(p.heightCm), weightKg: inputVal(currentWeight()),
+    activity: p.activity, training: p.training, goal: p.goal, targetKg: p.goal === 'maintain' ? '' : inputVal(p.targetKg),
+    targetDate: p.targetDate || '', proteinPerKg: p.proteinPerKg };
+}
+function draftToProfile(d) {
+  const weightKg = num(d.weightKg);
+  return {
+    name: d.name.trim(), sex: d.sex, age: Math.round(num(d.age)), heightCm: num(d.heightCm), weightKg,
+    activity: d.activity, training: +d.training, goal: d.goal,
+    targetKg: d.goal === 'maintain' ? weightKg : num(d.targetKg),
+    targetDate: d.goal === 'maintain' ? '' : d.targetDate, proteinPerKg: +d.proteinPerKg
+  };
+}
+function validateDraft(d, sections) {
+  const has = (s) => sections.includes(s);
+  if (has('name') && !d.name.trim()) return 'Bitte gib deinen Namen ein.';
+  if (has('body')) {
+    if (!d.sex) return 'Bitte wähle dein Geschlecht.';
+    const a = num(d.age), h = num(d.heightCm), w = num(d.weightKg);
+    if (!(a >= 14 && a <= 100)) return 'Bitte gib ein Alter zwischen 14 und 100 Jahren ein.';
+    if (!(h >= 120 && h <= 230)) return 'Bitte gib deine Größe in cm ein (z. B. 172).';
+    if (!(w >= 30 && w <= 300)) return 'Bitte gib dein Gewicht in kg ein (z. B. 68,5).';
+  }
+  if (has('goal') && d.goal !== 'maintain') {
+    const t = num(d.targetKg), w = num(d.weightKg);
+    if (!(t >= 30 && t <= 300)) return 'Bitte gib dein Zielgewicht in kg ein.';
+    if (d.goal === 'lose' && !(t < w)) return 'Zum Abnehmen muss das Zielgewicht unter deinem aktuellen Gewicht liegen.';
+    if (d.goal === 'gain' && !(t > w)) return 'Für Muskelaufbau muss das Zielgewicht über deinem aktuellen Gewicht liegen.';
+    if (!d.targetDate) return 'Bitte wähle ein Zieldatum – oder tippe auf „Realistisches Datum vorschlagen“.';
+    if (d.targetDate <= dateKey()) return 'Das Zieldatum muss in der Zukunft liegen.';
+  }
+  return null;
+}
+
+function profileFormHtml(d, sections) {
+  const has = (s) => sections.includes(s);
+  let h = '';
+  if (has('name')) h += `<label class="field"><span>Dein Name</span><input class="input" id="pfName" value="${esc(d.name)}" placeholder="Vorname" autocomplete="given-name"></label>`;
+  if (has('body')) h += `
+    <label class="field"><span>Geschlecht</span></label>
+    <div class="seg" data-key="sex"><button data-v="f" class="${d.sex === 'f' ? 'on' : ''}">Frau</button><button data-v="m" class="${d.sex === 'm' ? 'on' : ''}">Mann</button></div>
+    <div class="fields2">
+      <label class="field"><span>Alter (Jahre)</span><input class="input" id="pfAge" inputmode="numeric" value="${esc(d.age)}" placeholder="30"></label>
+      <label class="field"><span>Größe (cm)</span><input class="input" id="pfHeight" inputmode="numeric" value="${esc(d.heightCm)}" placeholder="170"></label>
+    </div>
+    <label class="field"><span>Aktuelles Gewicht (kg)</span><input class="input" id="pfWeight" inputmode="decimal" value="${esc(d.weightKg)}" placeholder="70,0"></label>`;
+  if (has('activity')) h += `
+    <label class="field"><span>Aktivität im Alltag (ohne Sport)</span></label>
+    <div data-key="activity">${Object.entries(ACTIVITY).map(([k, a]) =>
+      `<button class="option ${d.activity === k ? 'on' : ''}" data-v="${k}"><b>${a.label}</b><span>${a.desc}</span></button>`).join('')}</div>
+    <label class="field" style="margin-top:8px"><span>Training pro Woche (Einheiten à ca. 45–60 Min.)</span></label>
+    <div class="seg" data-key="training">${[0, 1, 2, 3, 4, 5, 6, 7].map((n) =>
+      `<button data-v="${n}" class="${+d.training === n ? 'on' : ''}">${n === 7 ? '7+' : n}</button>`).join('')}</div>`;
+  if (has('goal')) {
+    h += `<label class="field"><span>Dein Ziel</span></label>
+    <div data-key="goal">${Object.entries(GOALS).map(([k, g]) =>
+      `<button class="option ${d.goal === k ? 'on' : ''}" data-v="${k}"><b>${g.icon} ${g.label}</b><span>${g.desc}</span></button>`).join('')}</div>`;
+    if (d.goal !== 'maintain') h += `
+      <div class="fields2" style="margin-top:6px">
+        <label class="field"><span>Zielgewicht (kg)</span><input class="input" id="pfTarget" inputmode="decimal" value="${esc(d.targetKg)}" placeholder="${d.goal === 'lose' ? '65' : '75'}"></label>
+        <label class="field"><span>Zieldatum</span><input class="input" id="pfDate" type="date" value="${esc(d.targetDate)}" min="${addDays(dateKey(), 1)}"></label>
+      </div>
+      <button class="btn small-btn" id="pfSuggest" style="margin:-4px 0 16px">📅 Realistisches Datum vorschlagen</button>`;
+    h += `<label class="field"><span>Eiweiß pro kg ${d.goal === 'maintain' ? 'Körpergewicht' : 'Zielgewicht'}</span></label>
+    <div class="seg" data-key="proteinPerKg">${[1.6, 1.8, 2.0].map((v) =>
+      `<button data-v="${v}" class="${+d.proteinPerKg === v ? 'on' : ''}">${fmt(v, 1).replace(/^(\d)$/, '$1,0')} g</button>`).join('')}</div>
+    <p class="hint" style="margin-top:-6px">1,6 g reicht den meisten. 2,0 g ist sinnvoll beim Abnehmen mit Krafttraining, um Muskeln zu erhalten.</p>`;
+  }
+  return h;
+}
+
+// Verknüpft Formularfelder mit dem Entwurf. rerender() zeichnet neu, changed() aktualisiert nur die Vorschau.
+function bindProfileForm(root, d, rerender, changed) {
+  const inputs = { pfName: 'name', pfAge: 'age', pfHeight: 'heightCm', pfWeight: 'weightKg', pfTarget: 'targetKg', pfDate: 'targetDate' };
+  Object.entries(inputs).forEach(([id, key]) => {
+    const el = $('#' + id, root);
+    if (el) el.addEventListener('input', () => { d[key] = el.value; changed(); });
+  });
+  $$('[data-key]', root).forEach((group) => {
+    $$('button[data-v]', group).forEach((b) => b.addEventListener('click', () => {
+      const key = group.dataset.key;
+      const v = b.dataset.v;
+      d[key] = key === 'training' || key === 'proteinPerKg' ? +v : v;
+      if (key === 'goal' && v === 'gain' && +d.proteinPerKg < 1.8) d.proteinPerKg = 1.8;
+      rerender();
+    }));
+  });
+  const sg = $('#pfSuggest', root);
+  if (sg) sg.onclick = () => {
+    const err = validateDraft({ ...d, targetDate: addDays(dateKey(), 30) }, ['body', 'goal']);
+    if (err) { toast(err); return; }
+    const p = draftToProfile(d);
+    const date = suggestTargetDate(p, p.weightKg, dateKey());
+    if (!date) { toast('Dafür lässt sich kein sinnvolles Datum berechnen'); return; }
+    d.targetDate = date; rerender();
+    toast(`Vorschlag: ${fmtLong(date)}`);
+  };
+}
+
+function goalNotes(p, g) {
+  let h = '';
+  if (g.tooFast) {
+    if (p.goal === 'lose') {
+      h += `<div class="note warnbox"><b>Dein Ziel ist ziemlich sportlich 🙂</b><br>
+        Bis zum ${fmtLong(p.targetDate)} müsstest du ${fmt(g.neededRate === Infinity ? 99 : g.neededRate, 1)} kg pro Woche abnehmen.
+        Gesund sind höchstens <b>${fmt(g.maxRate, 1)} kg pro Woche</b> (1 % deines Körpergewichts)${g.floorApplied ? ` und deine Kalorien sollten nicht unter ${fmt(g.floor)} kcal fallen` : ''}.
+        ${g.suggestedDate ? `Realistisch erreichst du ${fmt(p.targetKg, 1)} kg etwa am <b>${fmtLong(g.suggestedDate)}</b>.` : 'Mit der Mindestmenge ist kaum Abnahme möglich – mehr Bewegung im Alltag oder Training erhöht deinen Verbrauch.'}
+        ${g.suggestedDate ? `<button class="btn small-btn" data-apply="${g.suggestedDate}" style="margin-top:10px">Dieses Datum übernehmen</button>` : ''}</div>`;
+    } else {
+      h += `<div class="note warnbox"><b>Muskeln brauchen Zeit 🙂</b><br>
+        Bis zum ${fmtLong(p.targetDate)} wären ${fmt(g.neededRate === Infinity ? 99 : g.neededRate, 2)} kg pro Woche nötig. Sinnvoll sind höchstens <b>${fmt(g.maxRate, 2)} kg pro Woche</b> – mehr landet vor allem als Fett auf den Rippen.
+        ${g.suggestedDate ? `Realistisch: etwa am <b>${fmtLong(g.suggestedDate)}</b>.
+        <button class="btn small-btn" data-apply="${g.suggestedDate}" style="margin-top:10px">Dieses Datum übernehmen</button>` : ''}</div>`;
+    }
+  } else if (g.floorApplied && p.goal !== 'gain') {
+    h += `<div class="note">ℹ️ Deine Tageskalorien wurden auf das Minimum von ${fmt(g.floor)} kcal gesetzt.</div>`;
+  }
+  if (g.reached) h += `<div class="note">🎉 Du hast dein Zielgewicht schon erreicht – deine Kalorien entsprechen deshalb dem Gesamtverbrauch.</div>`;
+  if (p.goal === 'lose' && p.heightCm) {
+    const bmi = p.targetKg / ((p.heightCm / 100) ** 2);
+    if (bmi < 18.5) h += `<div class="note warnbox">⚠️ Dein Zielgewicht entspricht einem BMI von ${fmt(bmi, 1)} – das liegt im Untergewicht. Bitte sprich das mit deiner Ärztin oder deinem Arzt ab.</div>`;
+  }
+  return h;
+}
+
+function resultHtml(d) {
+  const p = draftToProfile(d);
+  const g = calcGoals(p, p.weightKg, dateKey());
+  const delta = g.kcal - g.tdee;
+  return `
+    <div class="stats" style="margin-bottom:12px">
+      <div class="stat k"><b>${fmt(g.kcal)}</b><span>kcal pro Tag</span></div>
+      <div class="stat p"><b>${fmt(g.protein)} g</b><span>Eiweiß pro Tag</span></div>
+    </div>
+    <table class="calc">
+      <tr><td>Grundumsatz<br><small class="muted">Mifflin-St Jeor</small></td><td>${fmt(g.bmr)} kcal</td></tr>
+      <tr><td>Aktivitätsfaktor<br><small class="muted">Alltag + ${p.training} × Training</small></td><td>× ${fmt(g.factor, 2)}</td></tr>
+      <tr><td>Gesamtverbrauch</td><td>${fmt(g.tdee)} kcal</td></tr>
+      ${p.goal !== 'maintain' && !g.reached ? `<tr><td>${delta < 0 ? 'Defizit' : 'Überschuss'}</td><td>${delta < 0 ? '−' : '+'}${fmt(Math.abs(delta))} kcal</td></tr>
+      <tr><td>Tempo</td><td>${fmtRate(g.weeklyRate)}</td></tr>
+      <tr><td>Ziel erreicht</td><td>${g.planDate ? fmtLong(g.planDate) : '–'}</td></tr>` : ''}
+      <tr><td>Eiweiß</td><td>${fmt(p.proteinPerKg, 1)} g × ${fmt(p.targetKg, 1)} kg</td></tr>
+    </table>
+    ${goalNotes(p, g)}
+    <p class="hint">⚕️ ${DISCLAIMER}</p>`;
+}
+function bindResult(root, d, rerender) {
+  on(root, '[data-apply]', 'click', (e, el) => { d.targetDate = el.dataset.apply; rerender(); toast('Datum übernommen'); });
+}
+
+function saveProfileFromDraft(d, resetStart) {
+  const p = draftToProfile(d);
+  const today = dateKey();
+  const old = db.profile;
+  const cw = currentWeight();
+  if (cw == null || Math.abs(cw - p.weightKg) > 0.05) {
+    db.weights = db.weights.filter((w) => w.date !== today);
+    db.weights.push({ date: today, kg: Math.round(p.weightKg * 10) / 10 });
+  }
+  const fresh = !old || resetStart;
+  db.profile = {
+    ...p,
+    startWeight: fresh ? p.weightKg : old.startWeight,
+    startDate: fresh ? today : old.startDate,
+    goals: calcGoals(p, p.weightKg, today)
+  };
+  save();
+}
+
+// Einrichtung beim ersten Start
+const ob = { step: 0, d: null };
+const OB_STEPS = [
+  { title: 'Willkommen', sections: ['name'] },
+  { title: 'Über dich', sections: ['body'] },
+  { title: 'Dein Alltag', sections: ['activity'] },
+  { title: 'Dein Ziel', sections: ['goal'] },
+  { title: 'Deine Tagesziele', sections: [] }
+];
+function renderOnboarding(main) {
+  if (!ob.d) ob.d = newDraft();
+  const d = ob.d, step = OB_STEPS[ob.step], last = ob.step === OB_STEPS.length - 1;
+  $('#title').textContent = step.title;
+  main.innerHTML = `
+    <div class="dots">${OB_STEPS.map((s, i) => `<i class="${i <= ob.step ? 'on' : ''}"></i>`).join('')}</div>
+    ${ob.step === 0 ? `<section class="card">
+      <p style="margin-top:0;font-size:19px"><b>Schön, dass du da bist! 👋</b></p>
+      <p class="muted" style="margin-bottom:0">In vier kurzen Schritten berechnet die App deinen persönlichen Kalorien- und Eiweißbedarf. Deine Daten bleiben <b style="color:var(--text)">nur auf diesem Handy</b> – kein Konto, kein Server.</p>
+    </section>` : ''}
+    ${ob.step === 3 ? `<p class="muted" style="margin-top:0">Wähle dein Ziel. Zielgewicht und Datum helfen bei der Berechnung, wie viel du pro Tag essen solltest.</p>` : ''}
+    <section class="card" id="obForm">${last ? resultHtml(d) : profileFormHtml(d, step.sections)}</section>
+    <div class="row">
+      ${ob.step > 0 ? '<button class="btn" id="obBack">Zurück</button>' : ''}
+      <button class="btn primary" id="obNext">${last ? 'Los geht’s! 🚀' : 'Weiter'}</button>
+    </div>
+    ${ob.step === 0 ? `<button class="btn ghost" id="obImport" style="margin-top:14px">Ich habe ein Backup – importieren</button>` : ''}`;
+
+  const rerender = () => { const y = window.scrollY; renderOnboarding(main); window.scrollTo(0, y); };
+  if (last) bindResult(main, d, rerender);
+  else bindProfileForm(main, d, rerender, () => {});
+  if ($('#obBack')) $('#obBack').onclick = () => { ob.step--; renderOnboarding(main); window.scrollTo(0, 0); };
+  if ($('#obImport')) $('#obImport').onclick = () => $('#importFile').click();
+  $('#obNext').onclick = () => {
+    if (last) {
+      saveProfileFromDraft(d, true);
+      ob.d = null; ob.step = 0;
+      state.tab = 'today'; state.date = dateKey();
+      $$('.tabbar button').forEach((x) => x.classList.toggle('active', x.dataset.tab === 'today'));
+      renderMain(); window.scrollTo(0, 0);
+      toast(`Los geht’s, ${db.profile.name}!`);
+      return;
+    }
+    const err = validateDraft(d, step.sections);
+    if (err) { toast(err); return; }
+    ob.step++; renderOnboarding(main); window.scrollTo(0, 0);
+    if (ob.step === 0) setTimeout(() => $('#pfName') && $('#pfName').focus(), 100);
+  };
+}
+
+// Profil & Ziele bearbeiten (in den Einstellungen)
+function profileScreen() {
+  const d = draftFromProfile(db.profile);
+  let resetStart = false;
+  const all = ['name', 'body', 'activity', 'goal'];
+  const screen = {
+    title: 'Profil & Ziele',
+    render(body) {
+      const y = body.scrollTop;
+      body.innerHTML = `${profileFormHtml(d, all)}
+        <label class="check"><input type="checkbox" id="pfReset" ${resetStart ? 'checked' : ''}> Fortschritt ab heute neu messen</label>
+        <h3 style="margin:8px 0 10px">Deine neuen Tagesziele</h3>
+        <div id="pfResult"></div>
+        <button class="btn primary" id="pfSave">Speichern</button>`;
+      body.scrollTop = y;
+      const rerender = () => screen.render(body);
+      const refresh = () => {
+        const err = validateDraft(d, all);
+        const box = $('#pfResult', body);
+        box.innerHTML = err ? `<p class="note warnbox">${esc(err)}</p>` : resultHtml(d);
+        if (!err) bindResult(box, d, rerender);
+      };
+      bindProfileForm(body, d, rerender, refresh);
+      $('#pfReset', body).onchange = (e) => { resetStart = e.target.checked; };
+      refresh();
+      $('#pfSave', body).onclick = () => {
+        const err = validateDraft(d, all);
+        if (err) { toast(err); return; }
+        saveProfileFromDraft(d, resetStart);
+        toast(`Gespeichert: ${fmt(db.profile.goals.kcal)} kcal · ${fmt(db.profile.goals.protein)} g Eiweiß`);
+        closeSheet();
+      };
+    }
+  };
+  return screen;
+}
+
 // ---------- Mehr ----------
 function renderMore(main) {
-  const s = db.settings;
+  const s = db.settings, p = db.profile, G = goalsNow();
   const favs = db.foods.filter((f) => f.type !== 'recipe').sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const recipes = db.foods.filter((f) => f.type === 'recipe').sort((a, b) => a.name.localeCompare(b.name, 'de'));
   const lastExp = s.lastExport ? new Date(s.lastExport).toLocaleDateString('de-DE') : 'noch nie';
+  const goalTxt = p.goal === 'maintain' ? 'Gewicht halten' : `${GOALS[p.goal].label} auf ${fmt(p.targetKg, 1)} kg bis ${fmtLong(p.targetDate)}`;
 
   main.innerHTML = `
     <section class="card">
-      <h3>🎯 Tagesziele</h3>
-      <div class="fields2">
-        <label class="field"><span>Kalorien (kcal)</span><input class="input" id="gK" inputmode="numeric" value="${s.kcalGoal}"></label>
-        <label class="field"><span>Eiweiß (g)</span><input class="input" id="gP" inputmode="numeric" value="${s.proteinGoal}"></label>
+      <div class="card-head"><h3>👤 ${esc(p.name)}</h3><span class="sum">${p.sex === 'f' ? 'Frau' : 'Mann'} · ${p.age} J. · ${fmt(p.heightCm)} cm</span></div>
+      <div class="stats">
+        <div class="stat k"><b>${fmt(G.kcal)}</b><span>kcal pro Tag</span></div>
+        <div class="stat p"><b>${fmt(G.protein)} g</b><span>Eiweiß pro Tag</span></div>
       </div>
-      <button class="btn primary" id="gSave">Ziele speichern</button>
+      <p class="hint">${GOALS[p.goal].icon} ${esc(goalTxt)} · Gesamtverbrauch ca. ${fmt(G.tdee)} kcal · berechnet bei ${fmt(G.calcWeight, 1)} kg. Ab ±5 kg werden die Ziele automatisch neu berechnet.</p>
+      <button class="btn primary" id="editProfile" style="margin-top:12px">Profil &amp; Ziele bearbeiten</button>
     </section>
 
     <section class="card">
@@ -459,20 +824,16 @@ function renderMore(main) {
       <p class="muted small" style="margin-top:0">Deine Daten liegen nur auf diesem Handy. Wenn du den Browser-Speicher löschst oder das Handy wechselst, sind sie weg – exportiere deshalb regelmäßig eine Sicherung. Letztes Backup: <b>${lastExp}</b></p>
       <button class="btn primary" id="export">⬇️ Daten exportieren</button>
       <button class="btn" id="import">⬆️ Daten importieren</button>
-      <input type="file" id="importFile" accept="application/json,.json" hidden>
     </section>
 
     <section class="card">
-      <h3>ℹ️ Info</h3>
-      <p class="muted small" style="margin-top:0">Produktdaten von <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--blue)">Open Food Facts</a> (freie Datenbank, ODbL). Angaben ohne Gewähr – fehlende Produkte kannst du von Hand eintragen.</p>
+      <h3>⚕️ Wichtiger Hinweis</h3>
+      <p class="muted small" style="margin-top:0">${DISCLAIMER}</p>
+      <p class="muted small">Produktdaten von <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener" style="color:var(--blue)">Open Food Facts</a> (freie Datenbank, ODbL). Angaben ohne Gewähr – fehlende Produkte kannst du von Hand eintragen.</p>
       <button class="btn danger" id="wipe">Alle Daten löschen</button>
     </section>`;
 
-  $('#gSave').onclick = () => {
-    const k = Math.round(num($('#gK').value)), p = Math.round(num($('#gP').value));
-    if (!(k > 0 && p > 0)) { toast('Bitte gültige Zahlen eingeben'); return; }
-    db.settings.kcalGoal = k; db.settings.proteinGoal = p; save(); toast('Ziele gespeichert');
-  };
+  $('#editProfile').onclick = () => pushScreen(profileScreen());
   $('#newRecipe').onclick = () => pushScreen(recipeScreen(null));
   $('#newFood').onclick = () => pushScreen(manualScreen({ mode: 'favorite' }));
   on(main, '[data-food]', 'click', (e, el) => {
@@ -482,11 +843,10 @@ function renderMore(main) {
   });
   $('#export').onclick = exportData;
   $('#import').onclick = () => $('#importFile').click();
-  $('#importFile').onchange = (e) => importData(e.target.files[0]);
   $('#wipe').onclick = () => {
-    if (confirm('Wirklich ALLE Daten (Tagebuch, Favoriten, Rezepte, Gewicht) löschen?') &&
+    if (confirm('Wirklich ALLE Daten (Profil, Tagebuch, Favoriten, Rezepte, Gewicht) löschen?') &&
         confirm('Sicher? Das kann nicht rückgängig gemacht werden.')) {
-      db = defaultDb(); save(); toast('Alle Daten gelöscht'); renderMain();
+      db = defaultDb(); save(); ob.d = null; ob.step = 0; toast('Alle Daten gelöscht'); renderMain();
     }
   };
 }
@@ -1050,7 +1410,8 @@ function recipeScreen(recipe) {
 // ================= Backup =================
 async function exportData() {
   const json = JSON.stringify({ ...db, exportedAt: new Date().toISOString(), app: 'kalorien-tracker' }, null, 1);
-  const name = `kalorien-backup-${dateKey()}.json`;
+  const who = (db.profile ? db.profile.name : '').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '');
+  const name = `kalorien-backup-${who ? who + '-' : ''}${dateKey()}.json`;
   const blob = new Blob([json], { type: 'application/json' });
   const done = () => { db.settings.lastExport = Date.now(); save(); if (state.tab === 'more') renderMain(); };
   try {
@@ -1076,12 +1437,13 @@ function importData(file) {
     try {
       const d = JSON.parse(reader.result);
       if (!d || !d.version || typeof d.days !== 'object') throw new Error('Format');
+      const who = d.profile && d.profile.name ? ` von ${d.profile.name}` : '';
       const nDays = Object.keys(d.days || {}).length;
-      if (!confirm(`Backup mit ${nDays} Tagen, ${(d.foods || []).length} Favoriten/Rezepten und ${(d.weights || []).length} Gewichtswerten laden?\n\nDie aktuellen Daten werden dabei ERSETZT.`)) return;
-      const def = defaultDb();
-      db = { ...def, ...d, settings: { ...def.settings, ...(d.settings || {}) } };
-      delete db.exportedAt; delete db.app;
-      save(); toast('Backup importiert'); renderMain();
+      if (!confirm(`Backup${who} mit ${nDays} Tagen, ${(d.foods || []).length} Favoriten/Rezepten und ${(d.weights || []).length} Gewichtswerten laden?\n\nDie aktuellen Daten werden dabei ERSETZT.`)) return;
+      db = migrateDb(d);
+      save(); ob.d = null; ob.step = 0;
+      toast(db.profile ? 'Backup importiert' : 'Backup importiert – bitte noch kurz dein Profil einrichten');
+      renderMain();
     } catch (e) {
       alert('Die Datei konnte nicht gelesen werden. Ist es ein Backup dieser App?');
     }
@@ -1091,6 +1453,7 @@ function importData(file) {
 }
 
 // ================= Start =================
+$('#importFile').addEventListener('change', (e) => importData(e.target.files[0]));
 renderMain();
 
 // Beim Zurückkehren in die App nach Mitternacht auf den neuen Tag springen

@@ -278,3 +278,27 @@ table.days tr.nodata td { color: #5d6875; }
   border-radius: 50%; animation: spin .8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- Profil & Einrichtung ---------- */
+body.onboarding .tabbar { display: none; }
+body.onboarding main { padding-bottom: calc(32px + var(--safe-b)); }
+.dots { display: flex; gap: 6px; margin: 2px 0 14px; }
+.dots i { flex: 1; height: 6px; border-radius: 3px; background: var(--card2); }
+.dots i.on { background: var(--accent); }
+.option {
+  display: block; width: 100%; text-align: left; margin-bottom: 10px;
+  padding: 14px 16px; border-radius: 14px; border: 2px solid transparent;
+  background: var(--card2); color: var(--text);
+}
+.option b { display: block; font-size: 18px; }
+.option span { color: var(--muted); font-size: 14px; }
+.option.on { border-color: var(--accent); background: #1f3326; }
+.seg[data-key="training"] button { padding: 0; font-size: 17px; }
+.bignum { font-size: 40px; font-weight: 800; line-height: 1.1; }
+.bignum.ok { color: var(--green); }
+table.calc { width: 100%; border-collapse: collapse; font-size: 15px; margin-bottom: 8px; }
+table.calc td { padding: 8px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.calc td:last-child { text-align: right; font-weight: 700; padding-left: 10px; }
+table.calc small { font-weight: 400; font-size: 12px; }
+.note { background: var(--card2); border-radius: 12px; padding: 12px 14px; margin: 12px 0; font-size: 15px; line-height: 1.45; }
+.note.warnbox { background: #3a2a14; border: 1px solid #6b4a1c; }
