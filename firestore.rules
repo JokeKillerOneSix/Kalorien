@@ -1,0 +1,17 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Jede Person darf nur ihren eigenen Eintrag schreiben.
+    // Lesen kann nur, wer den (zufälligen) Gruppencode kennt und angemeldet ist.
+    match /groups/{groupId}/members/{uid} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 5000
+        && request.resource.data.updatedAt is int;
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}

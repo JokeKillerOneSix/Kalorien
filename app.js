@@ -48,7 +48,11 @@ function defaultDb() {
     settings: { lastExport: null },
     days: {},     // { "2026-12-02": [Eintrag, ...] }
     foods: [],    // Favoriten & Rezepte
-    weights: []   // [{ date, kg }]
+    weights: [],  // [{ date, kg }]
+    badges: {},   // { abzeichenId: "Datum" }
+    stats: { scans: 0 },
+    mascot: null, // { enabled, sex, color }
+    social: null  // Freunde-Gruppe (siehe social.js)
   };
 }
 function migrateDb(d) {
@@ -58,6 +62,8 @@ function migrateDb(d) {
   delete out.settings.kcal; delete out.settings.protein;
   delete out.exportedAt; delete out.app;
   out.version = 2;
+  out.badges = out.badges || {};
+  out.stats = { scans: 0, ...(out.stats || {}) };
   return out;
 }
 function loadDb() {
@@ -68,9 +74,16 @@ function loadDb() {
   return defaultDb();
 }
 let db = loadDb();
-function save() {
+function persist() {
   try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); }
   catch (e) { toast('Speichern fehlgeschlagen – Speicher voll?'); }
+}
+// Speichern + danach Abzeichen prüfen und Freunden den neuen Stand schicken
+let afterSaveTimer = null;
+function save() {
+  persist();
+  clearTimeout(afterSaveTimer);
+  afterSaveTimer = setTimeout(() => { checkBadges(); schedulePush(); }, 400);
 }
 
 // Nährwerte eines Eintrags (Werte pro 100 g × Gramm)
@@ -189,21 +202,23 @@ sheetEl.addEventListener('click', (e) => { if (e.target === sheetEl) closeSheet(
 
 // ================= Hauptansichten =================
 const state = { tab: 'today', date: dateKey(), week: mondayOf(dateKey()), weightRange: 90 };
-const TITLES = { today: 'Heute', week: 'Wochenübersicht', weight: 'Gewicht', more: 'Mehr' };
+const TITLES = { today: 'Heute', week: 'Wochenübersicht', weight: 'Gewicht', friends: 'Freunde', more: 'Mehr' };
 
-$$('.tabbar button').forEach((b) => b.addEventListener('click', () => {
-  state.tab = b.dataset.tab;
-  $$('.tabbar button').forEach((x) => x.classList.toggle('active', x === b));
+function setTab(tab) {
+  state.tab = tab;
+  $$('.tabbar button').forEach((x) => x.classList.toggle('active', x.dataset.tab === tab));
   window.scrollTo(0, 0);
   renderMain();
-}));
+  if (tab === 'friends') syncNow();
+}
+$$('.tabbar button').forEach((b) => b.addEventListener('click', () => setTab(b.dataset.tab)));
 
 function renderMain() {
   const main = $('#main');
   if (!db.profile) { document.body.classList.add('onboarding'); renderOnboarding(main); return; }
   document.body.classList.remove('onboarding');
   $('#title').textContent = TITLES[state.tab];
-  ({ today: renderToday, week: renderWeek, weight: renderWeight, more: renderMore })[state.tab](main);
+  ({ today: renderToday, week: renderWeek, weight: renderWeight, friends: renderFriends, more: renderMore })[state.tab](main);
 }
 
 // ---------- Heute ----------
@@ -235,6 +250,7 @@ function renderToday(main) {
       <button class="datelabel" id="dToday">${esc(fmtDay(k, true))}</button>
       <button class="btn-icon" id="dNext" aria-label="Nächster Tag">›</button>
     </div>
+    ${k === dateKey() ? mascotCardHtml(k) : ''}
     <section class="card">
       ${progressBar('Kalorien', t.kcal, s.kcal, 'kcal', 'kcal')}
       ${progressBar('Eiweiß', t.protein, s.protein, 'g', 'protein')}
@@ -262,6 +278,7 @@ function renderToday(main) {
       </section>`;
     }).join('')}`;
 
+  bindMascotCard(main, k);
   $('#dPrev').onclick = () => { state.date = addDays(state.date, -1); renderMain(); };
   $('#dNext').onclick = () => { state.date = addDays(state.date, 1); renderMain(); };
   $('#dToday').onclick = () => { state.date = dateKey(); renderMain(); };
@@ -742,6 +759,7 @@ function renderOnboarding(main) {
       $$('.tabbar button').forEach((x) => x.classList.toggle('active', x.dataset.tab === 'today'));
       renderMain(); window.scrollTo(0, 0);
       toast(`Los geht’s, ${db.profile.name}!`);
+      setTimeout(handlePendingInvite, 600);
       return;
     }
     const err = validateDraft(d, step.sections);
@@ -808,6 +826,16 @@ function renderMore(main) {
     </section>
 
     <section class="card">
+      <h3>🧍 Dein Männchen</h3>
+      ${mascotSettingsHtml()}
+    </section>
+
+    <section class="card">
+      <h3>🏅 Abzeichen <span class="muted small">${Object.keys(db.badges || {}).length}/${BADGES.length}</span></h3>
+      ${badgesHtml()}
+    </section>
+
+    <section class="card">
       <h3>🍲 Rezepte</h3>
       ${recipes.length ? `<ul class="list">${recipes.map((f) => foodItem(f, `data-food="${f.id}"`)).join('')}</ul>` : '<p class="empty">Noch keine Rezepte. Lege z. B. dein Lieblings-Chili an – Zutaten rein, Portionen festlegen, fertig.</p>'}
       <button class="btn" id="newRecipe">＋ Neues Rezept</button>
@@ -834,6 +862,7 @@ function renderMore(main) {
     </section>`;
 
   $('#editProfile').onclick = () => pushScreen(profileScreen());
+  bindMascotSettings(main, () => { const y = window.scrollY; renderMain(); window.scrollTo(0, y); });
   $('#newRecipe').onclick = () => pushScreen(recipeScreen(null));
   $('#newFood').onclick = () => pushScreen(manualScreen({ mode: 'favorite' }));
   on(main, '[data-food]', 'click', (e, el) => {
@@ -846,7 +875,8 @@ function renderMore(main) {
   $('#wipe').onclick = () => {
     if (confirm('Wirklich ALLE Daten (Profil, Tagebuch, Favoriten, Rezepte, Gewicht) löschen?') &&
         confirm('Sicher? Das kann nicht rückgängig gemacht werden.')) {
-      db = defaultDb(); save(); ob.d = null; ob.step = 0; toast('Alle Daten gelöscht'); renderMain();
+      if (db.social && db.social.groupId) leaveGroup(true);
+      db = defaultDb(); persist(); ob.d = null; ob.step = 0; toast('Alle Daten gelöscht'); renderMain();
     }
   };
 }
@@ -1101,11 +1131,11 @@ function scanScreen(makeNext) {
         status.textContent = `Barcode ${code} – suche Produkt …`;
         $('#scanResult', body).innerHTML = '<div class="spinner"></div>';
         const local = db.foods.find((f) => f.barcode === code);
-        if (local) { pushScreen(makeNext({ ...local, foodId: local.id })); return; }
+        if (local) { db.stats.scans = (db.stats.scans || 0) + 1; save(); pushScreen(makeNext({ ...local, foodId: local.id })); return; }
         try {
           const food = await fetchProduct(code);
           if (stack[stack.length - 1] !== screen) return;
-          if (food) { pushScreen(makeNext(food)); return; }
+          if (food) { db.stats.scans = (db.stats.scans || 0) + 1; save(); pushScreen(makeNext(food)); return; }
           status.textContent = `Produkt ${code} nicht gefunden.`;
           $('#scanResult', body).innerHTML = `<p class="muted">Dieses Produkt ist (noch) nicht in Open Food Facts. Trag die Werte von der Verpackung ein – es wird mit dem Barcode gespeichert, sodass der nächste Scan klappt.</p>
             <button class="btn primary" id="toManual">✏️ Von Hand eintragen</button>
@@ -1454,7 +1484,9 @@ function importData(file) {
 
 // ================= Start =================
 $('#importFile').addEventListener('change', (e) => importData(e.target.files[0]));
+readInviteFromUrl();
 renderMain();
+setTimeout(() => { handlePendingInvite(); checkBadges(); startAutoSync(); }, 500);
 
 // Beim Zurückkehren in die App nach Mitternacht auf den neuen Tag springen
 let lastSeenDay = dateKey();
