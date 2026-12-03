@@ -864,6 +864,7 @@ function renderMore(main) {
       <h3>🍲 Rezepte</h3>
       ${recipes.length ? `<ul class="list">${recipes.map((f) => foodItem(f, `data-food="${f.id}"`)).join('')}</ul>` : '<p class="empty">Noch keine Rezepte. Lege z. B. dein Lieblings-Chili an – Zutaten rein, Portionen festlegen, fertig.</p>'}
       <button class="btn primary" id="browseIdeas">💡 Rezeptideen ansehen (350)</button>
+      <button class="btn" id="openShop">🛒 Einkaufsliste${(db.shopping && db.shopping.recipes.length) ? ` (${db.shopping.recipes.length})` : ''}</button>
       <button class="btn" id="newRecipe">＋ Neues Rezept</button>
     </section>
 
@@ -891,6 +892,7 @@ function renderMore(main) {
   bindMascotSettings(main, () => { const y = window.scrollY; renderMain(); window.scrollTo(0, y); });
   $('#newRecipe').onclick = () => pushScreen(recipeScreen(null));
   $('#browseIdeas').onclick = () => pushScreen(ideasScreen({}));
+  $('#openShop').onclick = () => pushScreen(shoppingScreen());
   $('#newFood').onclick = () => pushScreen(manualScreen({ mode: 'favorite' }));
   on(main, '[data-food]', 'click', (e, el) => {
     const f = db.foods.find((x) => x.id === el.dataset.food);
@@ -1441,6 +1443,7 @@ function recipeScreen(recipe) {
         <h3 style="margin:16px 0 6px">Gesamt (${fmt(weight)} g)</h3>${nutrGrid(total)}
         <h3 style="margin:0 0 6px">Pro Portion (${fmt(weight / st.portions)} g)</h3>${nutrGrid(perPortion)}
         <button class="btn primary" id="rSave">Rezept speichern</button>
+        ${recipe ? shopAddHtml(recipe.portionsCount || 1) : ''}
         ${recipe ? '<button class="btn danger" id="rDel">Rezept löschen</button>' : ''}`;
 
       $('#rName', body).oninput = (e) => { st.name = e.target.value; };
@@ -1475,6 +1478,7 @@ function recipeScreen(recipe) {
         if (recipe) Object.assign(recipe, data); else db.foods.push({ id: uid(), ...data });
         save(); toast('Rezept gespeichert'); goBack();
       };
+      if (recipe) bindShopAdd(body, recipe.portionsCount || 1, { foodId: recipe.id });
       if (recipe) $('#rDel', body).onclick = () => {
         if (!confirm(`Rezept „${recipe.name}“ löschen?`)) return;
         db.foods = db.foods.filter((x) => x.id !== recipe.id); save(); toast('Gelöscht'); goBack();

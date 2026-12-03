@@ -474,3 +474,25 @@ table.days, table.calc { font-variant-numeric: tabular-nums; }
 .wear-tile.locked svg { opacity: .35; filter: grayscale(1); }
 .wear-tile.locked b { color: var(--muted); }
 .unlock-note { background: var(--card2); border-radius: var(--radius-s); padding: 10px 12px; font-size: 15px; }
+
+/* ---------- Einkaufsliste ---------- */
+.sh-h { font-size: 18px; margin: 18px 0 6px; }
+.sh-h:first-child { margin-top: 0; }
+.sh-stepper { display: flex; align-items: center; gap: 6px; flex: none; }
+.sh-stepper .btn-icon { width: 40px; height: 40px; font-size: 20px; }
+.sh-stepper span { min-width: 46px; text-align: center; line-height: 1.1; }
+.sh-stepper b { display: block; font-size: 18px; }
+.sh-stepper small { color: var(--muted); font-size: 11px; }
+.sh-add { display: flex; gap: 10px; align-items: center; margin: 6px 0 10px; }
+.sh-add .btn { flex: 1; }
+.sh-group { background: var(--card); border-radius: var(--radius); padding: 6px 14px 2px; margin-bottom: 10px; }
+.sh-group h4 { margin: 8px 0 2px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.sh-group .list { margin-bottom: 4px; }
+.sh-item { display: flex; align-items: center; gap: 12px; min-height: 52px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.sh-group li:last-child .sh-item { border-bottom: 0; }
+.sh-item input { width: 24px; height: 24px; accent-color: var(--good); flex: none; }
+.sh-name { flex: 1; font-weight: 500; }
+.sh-amt { text-align: right; font-weight: 600; white-space: nowrap; }
+.sh-amt small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
+.sh-item.done .sh-name, .sh-item.done .sh-amt { color: var(--faint); text-decoration: line-through; }
+.sh-recipes .item-name { white-space: normal; }

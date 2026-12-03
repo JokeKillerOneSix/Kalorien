@@ -84,6 +84,7 @@ function ideasScreen(ctx = {}) {
         <div class="sortrow"><span class="muted small">Sortieren:</span>
           ${IDEA_SORTS.map((s) => `<button class="chip small-chip" data-s="${s.id}">${s.label}</button>`).join('')}</div>
         <p class="hint" id="iInfo" style="margin:8px 0 4px"></p>
+        ${shopping().recipes.length ? `<button class="btn ghost small-btn" id="iShop">🛒 Einkaufsliste (${shopping().recipes.length} ${shopping().recipes.length === 1 ? 'Rezept' : 'Rezepte'})</button>` : ''}
         <div id="iOut"></div>`;
       const draw = () => {
         $$('#iCat button', body).forEach((b) => b.classList.toggle('on', b.dataset.c === ideaUi.cat));
@@ -108,6 +109,7 @@ function ideasScreen(ctx = {}) {
         shown = 30; draw();
       });
       on(body, '[data-s]', 'click', (e, el) => { ideaUi.sort = el.dataset.s; draw(); });
+      if ($('#iShop', body)) $('#iShop', body).onclick = () => pushScreen(shoppingScreen());
       $('#iq', body).oninput = (e) => { ideaUi.q = e.target.value; shown = 30; draw(); };
       draw();
     }
@@ -116,7 +118,13 @@ function ideasScreen(ctx = {}) {
 
 // ---------- Detail ----------
 function ideaDetailScreen(r, ctx = {}) {
-  const st = { meal: ctx.meal || RECIPE_CATS[r.cat].meal };
+  const st = { meal: ctx.meal || RECIPE_CATS[r.cat].meal, portions: r.servings };
+  const ingsHtml = (p) => `<h3 style="margin:22px 0 6px">Zutaten für ${fmt(p, 1)} ${p === 1 ? 'Portion' : 'Portionen'}</h3>
+    <ul class="list ings">${r.ingredients.map((i) => {
+      const g = (i.grams * p) / r.servings;
+      return `<li><div class="item static"><div class="item-main"><div class="item-name">${esc(i.name)}</div></div>
+        <div class="item-val">${fmt(g, g < 10 ? 1 : 0)} g</div></div></li>`;
+    }).join('')}</ul>`;
   const screen = {
     title: RECIPE_CATS[r.cat].name,
     render(body) {
@@ -137,10 +145,9 @@ function ideaDetailScreen(r, ctx = {}) {
         <label class="field"><span>Eintragen bei</span></label>
         <div class="seg meals" id="dMeal">${MEALS.map((m) => `<button data-m="${m.id}">${m.icon}<br>${m.name}</button>`).join('')}</div>
         <button class="btn primary" id="dAdd">＋ Eintragen</button>
-        <h3 style="margin:22px 0 6px">Zutaten${n > 1 ? ` für ${n} Portionen` : ''}</h3>
-        <ul class="list ings">${r.ingredients.map((i) => `<li><div class="item static">
-          <div class="item-main"><div class="item-name">${esc(i.name)}</div></div>
-          <div class="item-val">${fmt(i.grams)} g${n > 1 ? `<small class="muted">${fmt(i.grams / n)} g / Portion</small>` : ''}</div></div></li>`).join('')}</ul>
+        <div id="dIngs">${ingsHtml(st.portions)}</div>
+        ${shopAddHtml(st.portions)}
+        ${shopping().recipes.length ? `<button class="btn ghost" id="dShopList">Einkaufsliste ansehen (${shopping().recipes.length})</button>` : ''}
         <h3 style="margin:18px 0 6px">Zubereitung</h3>
         <p class="steps">${esc(r.steps)}</p>
         <button class="btn" id="dSave">${saved ? '🍲 In meinen Rezepten ansehen' : '🍲 In meine Rezepte übernehmen'}</button>
@@ -148,6 +155,13 @@ function ideaDetailScreen(r, ctx = {}) {
       const drawMeal = () => $$('#dMeal button', body).forEach((b) => b.classList.toggle('on', b.dataset.m === st.meal));
       on(body, '#dMeal button', 'click', (e, el) => { st.meal = el.dataset.m; drawMeal(); });
       drawMeal();
+      bindShopAdd(body, st.portions, { idea: r.name }, (p) => { st.portions = p; $('#dIngs', body).innerHTML = ingsHtml(p); });
+      const sl = () => { const b = $('#dShopList', body); if (b) b.onclick = () => pushScreen(shoppingScreen()); };
+      sl();
+      $('#shAdd', body).addEventListener('click', () => {
+        if (!$('#dShopList', body)) $('#shAdd', body).closest('.sh-add').insertAdjacentHTML('afterend', '<button class="btn ghost" id="dShopList">Einkaufsliste ansehen</button>');
+        sl();
+      });
       $('#dAdd', body).onclick = () => pushScreen(amountScreen({ ...r, portions: 1 }, { mode: 'log', meal: st.meal, date: ctx.date || state.date }));
       $('#dSave', body).onclick = () => {
         if (saved) { pushScreen(recipeScreen(saved)); return; }
