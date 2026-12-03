@@ -88,7 +88,7 @@ function mySummary() {
   const s = social(), ms = mascotSettings(), p = db.profile;
   const week = mondayOf(dateKey());
   const sum = {
-    v: 1, name: p.name, sex: ms.sex, color: ms.color, mood: moodFor(dateKey()),
+    v: 1, name: p.name, sex: ms.sex, color: ms.color, outfit: ms.outfit, mood: moodFor(dateKey()),
     goal: p.goal, group: s.groupName, streak: currentStreak(),
     badges: Object.keys(db.badges || {}), week, ...weekStats(week), pct: goalPercent()
   };
@@ -263,7 +263,7 @@ function renderFriends(main) {
       ${list.length ? list.map((m, i) => `
         <div class="friend ${m.uid === me ? 'me' : ''}">
           <div class="friend-rank">${medals[i] || i + 1}</div>
-          <div class="friend-mascot">${mascotSvg({ sex: m.sex, color: m.color, mood: m.week === week ? m.mood : 'sleepy', size: 52, anim: false })}</div>
+          <div class="friend-mascot">${mascotSvg({ sex: m.sex, color: m.color, outfit: m.outfit, mood: m.week === week ? m.mood : 'sleepy', size: 52, anim: false })}</div>
           <div class="friend-main">
             <div class="friend-name">${esc(m.name)}${m.uid === me ? ' <span class="muted small">(du)</span>' : ''}</div>
             <div class="friend-sub">🎯 ${m.w.daysInGoal || 0} · 💪 ${m.w.daysProtein || 0} · 🔥 ${m.streak || 0}${m.pct != null ? ` · 📈 ${m.pct} %` : ''}${m.kg != null ? ` · ${m.kg > 0 ? '−' : ''}${fmt(Math.abs(m.kg), 1)} kg` : ''}</div>

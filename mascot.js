@@ -5,7 +5,7 @@
 const MASCOT_COLORS = ['#7fcf9e', '#93a4ff', '#f2a35e', '#f29bc0', '#b9a3f5', '#e7c66b'];
 // frühere, grellere Farben auf die neue Palette abbilden
 const LEGACY_COLORS = { '#4ade80': '#7fcf9e', '#60a5fa': '#93a4ff', '#fb923c': '#f2a35e', '#f472b6': '#f29bc0', '#a78bfa': '#b9a3f5', '#facc15': '#e7c66b' };
-const mascotColor = (c) => LEGACY_COLORS[c] || c || MASCOT_COLORS[0];
+const mascotColor = (c) => LEGACY_COLORS[c] || (/^#[0-9a-fA-F]{6}$/.test(c || '') ? c : MASCOT_COLORS[0]);
 
 // ---------- Zeichnung ----------
 function shade(hex, f) {
@@ -15,7 +15,7 @@ function shade(hex, f) {
 }
 
 /** SVG des Männchens. mood: sleepy | wave | happy | flex | clap | cheer | encourage | party */
-function mascotSvg({ sex = 'm', color = MASCOT_COLORS[0], mood = 'happy', size = 110, anim = true } = {}) {
+function mascotSvg({ sex = 'm', color = MASCOT_COLORS[0], mood = 'happy', size = 110, anim = true, outfit = null } = {}) {
   color = mascotColor(color);
   const dark = shade(color, 0.62);
   const belly = shade(color, 1.25);
@@ -29,6 +29,7 @@ function mascotSvg({ sex = 'm', color = MASCOT_COLORS[0], mood = 'happy', size =
   };
   const armSet = { sleepy: 'down', wave: 'wave', happy: 'down', flex: 'flex', clap: 'clap', cheer: 'cheer', encourage: 'hug', party: 'cheer' }[mood] || 'down';
   const [la, ra] = arms[armSet];
+  const W = wearLayers(outfit, la, ra);
   const eyes = {
     open: '<circle cx="49" cy="63" r="5" fill="#1b1f24"/><circle cx="71" cy="63" r="5" fill="#1b1f24"/><circle cx="50.5" cy="61.5" r="1.6" fill="#fff"/><circle cx="72.5" cy="61.5" r="1.6" fill="#fff"/>',
     closed: '<path d="M44,64 Q49,67 54,64 M66,64 Q71,67 76,64" stroke="#1b1f24" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
@@ -52,20 +53,26 @@ function mascotSvg({ sex = 'm', color = MASCOT_COLORS[0], mood = 'happy', size =
     ? '<text x="88" y="34" font-size="13" font-weight="700" fill="#9aa5b1">z</text><text x="97" y="24" font-size="10" font-weight="700" fill="#9aa5b1">z</text>'
     : mood === 'flex'
       ? `<circle cx="17" cy="70" r="5" fill="${color}"/><circle cx="103" cy="70" r="5" fill="${color}"/>`
-      : mood === 'party' ? '<path d="M50,30 L60,6 L70,30 Z" fill="#facc15"/><circle cx="60" cy="6" r="3" fill="#f472b6"/>' : '';
+      : mood === 'party' && !W.hasHat ? '<path d="M50,30 L60,6 L70,30 Z" fill="#facc15"/><circle cx="60" cy="6" r="3" fill="#f472b6"/>' : '';
   const cls = anim ? `mascot m-${mood}` : 'mascot';
   return `<svg class="${cls}" width="${size}" height="${Math.round(size * 1.17)}" viewBox="0 0 120 140" aria-hidden="true">
     <ellipse cx="60" cy="133" rx="30" ry="4" fill="rgba(0,0,0,.35)"/>
     <g class="m-body">
+      ${W.back}
       <ellipse cx="47" cy="127" rx="9" ry="5" fill="${dark}"/><ellipse cx="73" cy="127" rx="9" ry="5" fill="${dark}"/>
-      <path class="m-arm-l" d="${la}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <path class="m-arm-r" d="${ra}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/>
+      ${W.shoes}
+      <g class="m-arm-l"><path d="${la}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/>${W.sleeveL}</g>
+      <g class="m-arm-r"><path d="${ra}" stroke="${dark}" stroke-width="9" fill="none" stroke-linecap="round"/>${W.sleeveR}</g>
       <path d="M32,62 Q32,32 60,32 Q88,32 88,62 L88,104 Q88,126 60,126 Q32,126 32,104 Z" fill="${color}"/>
-      <ellipse cx="60" cy="102" rx="17" ry="15" fill="${belly}" opacity=".55"/>
-      ${hair}
+      ${W.hasTop ? W.top : `<ellipse cx="60" cy="102" rx="17" ry="15" fill="${belly}" opacity=".55"/>`}
+      ${W.neck}
+      ${sex === 'm' && W.hasHat ? '' : hair}
+      ${W.hat}
       ${eyes[eyeSet]}
+      ${W.glasses}
       <circle cx="41" cy="73" r="4" fill="#f472b6" opacity=".45"/><circle cx="79" cy="73" r="4" fill="#f472b6" opacity=".45"/>
       ${mouths[mouthSet]}
+      ${W.phones}
       ${extras}
     </g>
   </svg>`;
@@ -119,6 +126,7 @@ function phraseFor(mood, k) {
 function mascotSettings() {
   const ms = { enabled: true, sex: db.profile ? db.profile.sex : 'm', color: MASCOT_COLORS[0], ...(db.mascot || {}) };
   ms.color = mascotColor(ms.color);
+  ms.outfit = cleanOutfit(ms.outfit);
   return ms;
 }
 
@@ -197,10 +205,11 @@ function celebrate(list) {
     `<i style="left:${Math.random() * 100}%;background:${MASCOT_COLORS[i % MASCOT_COLORS.length]};animation-delay:${(Math.random() * 0.8).toFixed(2)}s;animation-duration:${(2 + Math.random() * 1.5).toFixed(2)}s"></i>`).join('');
   el.innerHTML = `<div class="confetti">${confetti}</div>
     <div class="party-card">
-      ${mascotSvg({ sex: ms.sex, color: ms.color, mood: 'party', size: 120 })}
+      ${mascotSvg({ sex: ms.sex, color: ms.color, outfit: ms.outfit, mood: 'party', size: 120 })}
       <div class="party-badge">${b.icon}</div>
       <h2>${list.length > 1 ? `${list.length} neue Abzeichen!` : 'Neues Abzeichen!'}</h2>
       <p><b>${esc(b.name)}</b><br><span class="muted">${esc(b.desc)}</span></p>
+      ${itemsUnlockedBy(list.map((x) => x.id)).length ? `<p class="unlock-note">Neu im Kleiderschrank: <b>${itemsUnlockedBy(list.map((x) => x.id)).map((w) => esc(w.name)).join(', ')}</b></p>` : ''}
       ${list.length > 1 ? `<p class="small muted">Außerdem: ${list.slice(0, -1).map((x) => x.icon + ' ' + esc(x.name)).join(', ')}</p>` : ''}
       <button class="btn primary">Juhu! 🎉</button>
     </div>`;
@@ -217,7 +226,7 @@ function mascotCardHtml(k) {
   const streak = currentStreak();
   const nBadges = Object.keys(db.badges || {}).length;
   return `<section class="card mascot-card" id="mascotCard">
-    <button class="mascot-btn" id="mascotBtn" aria-label="Männchen antippen">${mascotSvg({ sex: ms.sex, color: ms.color, mood })}</button>
+    <button class="mascot-btn" id="mascotBtn" aria-label="Männchen antippen">${mascotSvg({ sex: ms.sex, color: ms.color, outfit: ms.outfit, mood })}</button>
     <div class="mascot-side">
       <div class="bubble" id="mascotSay">${esc(phraseFor(mood, k))}</div>
       <div class="mascot-stats"><span>🔥 ${streak} ${streak === 1 ? 'Tag' : 'Tage'}</span><span>🏅 ${nBadges}/${BADGES.length}</span></div>
@@ -247,18 +256,21 @@ function badgesHtml() {
 function mascotSettingsHtml() {
   const ms = mascotSettings();
   return `<div class="mascot-pick">
-      <div id="msPreview">${mascotSvg({ sex: ms.sex, color: ms.color, mood: 'wave', size: 90 })}</div>
+      <div id="msPreview">${mascotSvg({ sex: ms.sex, color: ms.color, outfit: ms.outfit, mood: 'wave', size: 90 })}</div>
       <div style="flex:1">
         <div class="seg" id="msSex"><button data-v="f" class="${ms.sex === 'f' ? 'on' : ''}">Frau</button><button data-v="m" class="${ms.sex === 'm' ? 'on' : ''}">Mann</button></div>
         <div class="colors" id="msColor">${MASCOT_COLORS.map((c) => `<button data-v="${c}" class="${ms.color === c ? 'on' : ''}" style="background:${c}" aria-label="Farbe"></button>`).join('')}</div>
       </div>
     </div>
+    <button class="btn" id="msWardrobe" style="margin-top:4px">👕 Kleiderschrank <span class="muted small">${wardrobeCount().got}/${wardrobeCount().all}</span></button>
     <label class="check"><input type="checkbox" id="msOn" ${ms.enabled ? 'checked' : ''}> Männchen auf der Heute-Seite anzeigen</label>`;
 }
 function bindMascotSettings(root, rerender) {
   const set = (patch) => { db.mascot = { ...mascotSettings(), ...patch }; save(); rerender(); };
   on(root, '#msSex button', 'click', (e, el) => set({ sex: el.dataset.v }));
   on(root, '#msColor button', 'click', (e, el) => set({ color: el.dataset.v }));
+  const wb = $('#msWardrobe', root);
+  if (wb) wb.onclick = () => pushScreen(wardrobeScreen(rerender));
   const cb = $('#msOn', root);
   if (cb) cb.onchange = () => set({ enabled: cb.checked });
 }

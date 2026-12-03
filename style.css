@@ -458,3 +458,19 @@ table.calc small { font-weight: 400; font-size: 12px; }
 }
 .item-val .u { color: var(--muted); font-weight: 400; font-size: 14px; }
 table.days, table.calc { font-variant-numeric: tabular-nums; }
+
+/* ---------- Kleiderschrank ---------- */
+.wear-stage { display: grid; place-items: center; padding: 6px 0 14px; background: radial-gradient(circle at 50% 60%, var(--card) 0 55%, transparent 56%); }
+.seg.wearslots button { font-size: 12px; padding: 4px 1px; line-height: 1.35; }
+.wear-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.wear-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 4px 12px; border-radius: var(--radius-s); border: 1.5px solid transparent;
+  background: var(--card); color: var(--text); min-height: 128px;
+}
+.wear-tile b { font-size: 14px; font-weight: 600; }
+.wear-tile span { font-size: 11px; color: var(--muted); }
+.wear-tile.on { border-color: var(--kcal); background: var(--card2); }
+.wear-tile.locked svg { opacity: .35; filter: grayscale(1); }
+.wear-tile.locked b { color: var(--muted); }
+.unlock-note { background: var(--card2); border-radius: var(--radius-s); padding: 10px 12px; font-size: 15px; }
