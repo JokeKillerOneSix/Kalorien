@@ -2,7 +2,10 @@
 /* Motivations-Männchen, Serien und Abzeichen.
    Wird vor app.js geladen und nutzt dessen Helfer erst beim Aufruf. */
 
-const MASCOT_COLORS = ['#4ade80', '#60a5fa', '#fb923c', '#f472b6', '#a78bfa', '#facc15'];
+const MASCOT_COLORS = ['#7fcf9e', '#93a4ff', '#f2a35e', '#f29bc0', '#b9a3f5', '#e7c66b'];
+// frühere, grellere Farben auf die neue Palette abbilden
+const LEGACY_COLORS = { '#4ade80': '#7fcf9e', '#60a5fa': '#93a4ff', '#fb923c': '#f2a35e', '#f472b6': '#f29bc0', '#a78bfa': '#b9a3f5', '#facc15': '#e7c66b' };
+const mascotColor = (c) => LEGACY_COLORS[c] || c || MASCOT_COLORS[0];
 
 // ---------- Zeichnung ----------
 function shade(hex, f) {
@@ -13,6 +16,7 @@ function shade(hex, f) {
 
 /** SVG des Männchens. mood: sleepy | wave | happy | flex | clap | cheer | encourage | party */
 function mascotSvg({ sex = 'm', color = MASCOT_COLORS[0], mood = 'happy', size = 110, anim = true } = {}) {
+  color = mascotColor(color);
   const dark = shade(color, 0.62);
   const belly = shade(color, 1.25);
   const arms = {
@@ -113,7 +117,9 @@ function phraseFor(mood, k) {
   return list[seed % list.length].replace('{name}', db.profile ? db.profile.name : '');
 }
 function mascotSettings() {
-  return { enabled: true, sex: db.profile ? db.profile.sex : 'm', color: MASCOT_COLORS[0], ...(db.mascot || {}) };
+  const ms = { enabled: true, sex: db.profile ? db.profile.sex : 'm', color: MASCOT_COLORS[0], ...(db.mascot || {}) };
+  ms.color = mascotColor(ms.color);
+  return ms;
 }
 
 // ---------- Serien ----------

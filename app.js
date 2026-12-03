@@ -225,19 +225,19 @@ function renderMain() {
 }
 
 // ---------- Heute ----------
-function progressBar(label, val, goal, unit, cls) {
-  const pct = goal > 0 ? Math.min(100, (val / goal) * 100) : 0;
-  const rem = goal - val;
-  const over = rem < 0;
-  const remText = cls === 'protein' && over ? 'über Ziel 💪' : over ? 'zu viel' : 'übrig';
-  return `<div class="progress ${cls} ${over ? 'over' : ''}">
-    <div class="progress-top">
-      <span class="progress-label">${label}</span>
-      <span class="progress-rem"><b>${fmt(Math.abs(rem))}</b> ${unit} ${remText}</span>
-    </div>
-    <div class="track"><div class="fill" style="width:${pct}%"></div></div>
-    <div class="progress-sub">${fmt(val)} von ${fmt(goal)} ${unit} gegessen (${fmt(pct)} %)</div>
-  </div>`;
+/** Doppelring: außen Kalorien, innen Eiweiß */
+function dayRing(t, s) {
+  const arc = (r, val, goal, cls) => {
+    const c = 2 * Math.PI * r;
+    const pct = goal > 0 ? Math.min(1, val / goal) : 0;
+    return `<circle class="ring-track" cx="80" cy="80" r="${r}"/>
+      <circle class="ring-arc ${cls}" cx="80" cy="80" r="${r}" stroke-dasharray="${c.toFixed(1)}"
+        style="--off:${(c * (1 - pct)).toFixed(1)};--full:${c.toFixed(1)}" stroke-dashoffset="${(c * (1 - pct)).toFixed(1)}"/>`;
+  };
+  const kOver = t.kcal > s.kcal;
+  return `<svg class="ring" viewBox="0 0 160 160" role="img" aria-label="${fmt(t.kcal)} von ${fmt(s.kcal)} kcal, ${fmt(t.protein)} von ${fmt(s.protein)} g Eiweiß">
+    ${arc(70, t.kcal, s.kcal, kOver ? 'over' : 'kcal')}${arc(53, t.protein, s.protein, 'protein')}
+  </svg>`;
 }
 
 function renderToday(main) {
@@ -245,44 +245,56 @@ function renderToday(main) {
   const t = dayTotals(k);
   const s = goalsNow();
   const entries = dayEntries(k);
-  $('#title').textContent = k === dateKey() ? `Hallo ${db.profile.name} 👋` : 'Tagebuch';
+  $('#title').textContent = k === dateKey() ? `Hallo ${db.profile.name}` : 'Tagebuch';
+  const remK = s.kcal - t.kcal, remP = s.protein - t.protein;
 
   main.innerHTML = `
     <div class="datenav">
-      <button class="btn-icon" id="dPrev" aria-label="Vorheriger Tag">‹</button>
+      <button class="btn-icon plain" id="dPrev" aria-label="Vorheriger Tag">‹</button>
       <button class="datelabel" id="dToday">${esc(fmtDay(k, true))}</button>
-      <button class="btn-icon" id="dNext" aria-label="Nächster Tag">›</button>
+      <button class="btn-icon plain" id="dNext" aria-label="Nächster Tag">›</button>
     </div>
-    ${k === dateKey() ? mascotCardHtml(k) : ''}
-    <section class="card">
-      ${progressBar('Kalorien', t.kcal, s.kcal, 'kcal', 'kcal')}
-      ${progressBar('Eiweiß', t.protein, s.protein, 'g', 'protein')}
-      <div class="macros">
-        <div><b>${fmt(t.carbs)} g</b><span>Kohlenhydrate</span></div>
-        <div><b>${fmt(t.fat)} g</b><span>Fett</span></div>
+    <section class="summary">
+      <div class="ring-wrap">
+        ${dayRing(t, s)}
+        <div class="ring-center${remK < 0 ? ' over' : ''}">
+          <b>${fmt(Math.abs(remK))}</b><span>${remK < 0 ? 'kcal zu viel' : 'kcal übrig'}</span>
+        </div>
       </div>
+      <dl class="legend-list">
+        <div><dt><i class="dot kcal"></i>Kalorien</dt><dd><b>${fmt(t.kcal)}</b> / ${fmt(s.kcal)}</dd></div>
+        <div><dt><i class="dot protein"></i>Eiweiß</dt><dd><b>${fmt(t.protein)}</b> / ${fmt(s.protein)} g</dd>
+          <p class="sub">${remP > 0 ? `noch ${fmt(remP)} g` : 'Ziel erreicht'}</p></div>
+        <div class="minor"><dt>Kohlenhydrate</dt><dd>${fmt(t.carbs)} g</dd></div>
+        <div class="minor"><dt>Fett</dt><dd>${fmt(t.fat)} g</dd></div>
+      </dl>
     </section>
+    ${k === dateKey() ? mascotCardHtml(k) : ''}
+    <section class="meals">
     ${MEALS.map((m) => {
       const list = entries.filter((e) => e.meal === m.id);
       const sum = sumNutr(list);
-      return `<section class="card">
-        <div class="card-head"><h3>${m.icon} ${m.name}</h3>
-          <span class="sum">${list.length ? (m.id === 'drinks'
-            ? `${fmt(sum.kcal)} kcal · ${fmt(list.reduce((a, e) => a + (e.drink ? e.grams : 0), 0) / 1000, 2)} l`
-            : `${fmt(sum.kcal)} kcal · ${fmt(sum.protein)} g E`) : ''}</span></div>
-        ${list.length ? `<ul class="list">${list.map((e) => {
+      const liters = list.reduce((a, e) => a + (e.drink ? e.grams : 0), 0) / 1000;
+      return `<div class="meal">
+        <div class="meal-head">
+          <span class="meal-ico" aria-hidden="true">${m.icon}</span>
+          <div class="meal-title"><h3>${m.name}</h3>
+            ${list.length ? `<span class="meal-sum">${fmt(sum.kcal)} kcal${m.id === 'drinks' ? `<em>${fmt(liters, 2)} l</em>` : `<em>${fmt(sum.protein)} g Eiweiß</em>`}</span>` : ''}</div>
+          ${m.id === 'drinks' ? '<button class="pill water" id="addWater" aria-label="250 ml Wasser eintragen">💧 250 ml</button>' : ''}
+          <button class="add-round" data-add="${m.id}" aria-label="${m.name} hinzufügen">＋</button>
+        </div>
+        ${list.length ? `<ul class="list meal-list">${list.map((e) => {
           const n = nutrOf(e, e.grams);
           const amount = e.portions ? `${fmt(e.portions, 2)} ${e.portions === 1 ? 'Portion' : 'Portionen'} (${fmt(e.grams)} ${U(e)})` : `${fmt(e.grams)} ${U(e)}`;
           return `<li><button class="item" data-entry="${e.id}">
             <div class="item-main"><div class="item-name">${esc(e.name)}</div>
-              <div class="item-sub">${esc(amount)}${e.brand ? ' · ' + esc(e.brand) : ''}</div></div>
-            <div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div>
+              <div class="item-sub">${esc(amount)}${e.brand ? ', ' + esc(e.brand) : ''}</div></div>
+            <div class="item-val">${fmt(n.kcal)} <span class="u">kcal</span><small>${fmt(n.protein, 1)} g Eiweiß</small></div>
           </button></li>`;
         }).join('')}</ul>` : ''}
-        ${m.id === 'drinks' ? `<div class="row"><button class="btn" data-add="drinks">＋ Getränk</button>
-          <button class="btn water" id="addWater">💧 Wasser</button></div>` : `<button class="btn" data-add="${m.id}">＋ Hinzufügen</button>`}
-      </section>`;
+      </div>`;
     }).join('')}
+    </section>
     ${k === dateKey() ? ideaCardHtml(k) : ''}`;
 
   bindMascotCard(main, k);
@@ -336,13 +348,13 @@ function renderWeek(main) {
     </section>
     <section class="card">
       <h3>Kalorien</h3>
-      ${barChart(rows.map((r) => r.n.kcal), s.kcal, 'var(--green)', days)}
-      <div class="legend"><span><i style="background:var(--green)"></i>kcal</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
+      ${barChart(rows.map((r) => r.n.kcal), s.kcal, 'var(--kcal)', days)}
+      <div class="legend"><span><i style="background:var(--kcal)"></i>kcal</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
     </section>
     <section class="card">
       <h3>Eiweiß</h3>
-      ${barChart(rows.map((r) => r.n.protein), s.protein, 'var(--blue)', days)}
-      <div class="legend"><span><i style="background:var(--blue)"></i>Eiweiß (g)</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
+      ${barChart(rows.map((r) => r.n.protein), s.protein, 'var(--protein)', days)}
+      <div class="legend"><span><i style="background:var(--protein)"></i>Eiweiß (g)</span><span><i style="background:var(--muted)"></i>Ziel</span></div>
     </section>
     <section class="card">
       <h3>Tage</h3>
