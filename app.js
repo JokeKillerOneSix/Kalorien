@@ -7,9 +7,10 @@ const MEALS = [
   { id: 'breakfast', name: 'Frühstück', icon: '🍳' },
   { id: 'lunch', name: 'Mittagessen', icon: '🍝' },
   { id: 'dinner', name: 'Abendbrot', icon: '🥪' },
-  { id: 'snack', name: 'Snacks', icon: '🍎' }
+  { id: 'snack', name: 'Snacks', icon: '🍎' },
+  { id: 'drinks', name: 'Getränke', icon: '🥤' }
 ];
-const OFF_FIELDS = 'code,product_name,product_name_de,generic_name_de,brands,nutriments,serving_quantity,serving_size,quantity';
+const OFF_FIELDS = 'categories_tags,product_quantity_unit,code,product_name,product_name_de,generic_name_de,brands,nutriments,serving_quantity,serving_size,quantity';
 
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
@@ -21,6 +22,7 @@ const num = (v) => {
   return Number.isFinite(n) ? n : NaN;
 };
 const fmt = (v, digits = 0) => (Number.isFinite(v) ? v : 0).toLocaleString('de-DE', { maximumFractionDigits: digits });
+const U = (f) => (f && f.drink ? 'ml' : 'g'); // Einheit: Getränke in ml
 const inputVal = (v) => (Number.isFinite(v) ? String(Math.round(v * 10) / 10).replace('.', ',') : '');
 
 function dateKey(d = new Date()) {
@@ -115,7 +117,8 @@ function foodData(src) {
     kcal: +src.kcal || 0, protein: +src.protein || 0, carbs: +src.carbs || 0, fat: +src.fat || 0,
     portionG: src.portionG > 0 ? +src.portionG : null,
     portionName: src.portionName || '',
-    barcode: src.barcode || ''
+    barcode: src.barcode || '',
+    drink: !!src.drink
   };
 }
 function findSavedFood(food) {
@@ -147,7 +150,7 @@ function nutrGrid(n) {
   </div>`;
 }
 function foodItem(f, attrs = '') {
-  const sub = [f.brand, `${fmt(f.kcal)} kcal · ${fmt(f.protein, 1)} g Eiweiß / 100 g`].filter(Boolean).join(' · ');
+  const sub = [f.drink ? '🥤' : '', f.brand, `${fmt(f.kcal)} kcal · ${fmt(f.protein, 1)} g Eiweiß / 100 ${U(f)}`].filter(Boolean).join(' · ');
   return `<li><button class="item" ${attrs}>
     <div class="item-main">
       <div class="item-name">${f.type === 'recipe' ? '<span class="badge">Rezept</span>' : ''}${esc(f.name)}</div>
@@ -264,17 +267,20 @@ function renderToday(main) {
       const sum = sumNutr(list);
       return `<section class="card">
         <div class="card-head"><h3>${m.icon} ${m.name}</h3>
-          <span class="sum">${list.length ? `${fmt(sum.kcal)} kcal · ${fmt(sum.protein)} g E` : ''}</span></div>
+          <span class="sum">${list.length ? (m.id === 'drinks'
+            ? `${fmt(sum.kcal)} kcal · ${fmt(list.reduce((a, e) => a + (e.drink ? e.grams : 0), 0) / 1000, 2)} l`
+            : `${fmt(sum.kcal)} kcal · ${fmt(sum.protein)} g E`) : ''}</span></div>
         ${list.length ? `<ul class="list">${list.map((e) => {
           const n = nutrOf(e, e.grams);
-          const amount = e.portions ? `${fmt(e.portions, 2)} ${e.portions === 1 ? 'Portion' : 'Portionen'} (${fmt(e.grams)} g)` : `${fmt(e.grams)} g`;
+          const amount = e.portions ? `${fmt(e.portions, 2)} ${e.portions === 1 ? 'Portion' : 'Portionen'} (${fmt(e.grams)} ${U(e)})` : `${fmt(e.grams)} ${U(e)}`;
           return `<li><button class="item" data-entry="${e.id}">
             <div class="item-main"><div class="item-name">${esc(e.name)}</div>
               <div class="item-sub">${esc(amount)}${e.brand ? ' · ' + esc(e.brand) : ''}</div></div>
             <div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div>
           </button></li>`;
         }).join('')}</ul>` : ''}
-        <button class="btn" data-add="${m.id}">＋ Hinzufügen</button>
+        ${m.id === 'drinks' ? `<div class="row"><button class="btn" data-add="drinks">＋ Getränk</button>
+          <button class="btn water" id="addWater">💧 Wasser</button></div>` : `<button class="btn" data-add="${m.id}">＋ Hinzufügen</button>`}
       </section>`;
     }).join('')}
     ${k === dateKey() ? ideaCardHtml(k) : ''}`;
@@ -285,6 +291,11 @@ function renderToday(main) {
   $('#dNext').onclick = () => { state.date = addDays(state.date, 1); renderMain(); };
   $('#dToday').onclick = () => { state.date = dateKey(); renderMain(); };
   on(main, '[data-add]', 'click', (e, el) => openAddFor(el.dataset.add));
+  $('#addWater').onclick = () => {
+    (db.days[k] = db.days[k] || []).push({ id: uid(), meal: 'drinks', time: Date.now(), name: 'Wasser', brand: '', kcal: 0, protein: 0, carbs: 0, fat: 0,
+      portionG: 250, portionName: 'Glas', barcode: '', drink: true, grams: 250, portions: null });
+    save(); toast('💧 250 ml Wasser eingetragen'); renderMain();
+  };
   on(main, '[data-entry]', 'click', (e, el) => {
     const entry = entries.find((x) => x.id === el.dataset.entry);
     if (entry) pushScreen(amountScreen(entry, { mode: 'edit', entry, date: k }));
@@ -904,17 +915,17 @@ function sourceScreen(title, makeNext, opts = {}) {
           <button class="bigchoice" id="sFav"><span>⭐</span>Favoriten &amp; Rezepte</button>
           <button class="bigchoice" id="sManual"><span>✏️</span>Von Hand</button>
         </div>
-        ${opts.meal ? `<button class="btn ideabtn" id="sIdeas">💡 Rezeptideen für ${esc(MEALS.find((m) => m.id === opts.meal).name)} <span class="muted small">(350 Rezepte)</span></button>` : ''}
+        ${opts.meal && opts.meal !== 'drinks' ? `<button class="btn ideabtn" id="sIdeas">💡 Rezeptideen für ${esc(MEALS.find((m) => m.id === opts.meal).name)} <span class="muted small">(350 Rezepte)</span></button>` : ''}
         ${!opts.noRecent && recent.length ? `<h3 style="margin-bottom:6px">Zuletzt gegessen</h3>
           <ul class="list">${recent.map((f, i) => `<li><button class="item" data-recent="${i}">
             <div class="item-main"><div class="item-name">${esc(f.name)}</div>
-            <div class="item-sub">${esc([f.brand, `${fmt(f.kcal)} kcal / 100 g`, f.lastGrams ? `zuletzt ${fmt(f.lastGrams)} g` : ''].filter(Boolean).join(' · '))}</div></div>
+            <div class="item-sub">${esc([f.brand, `${fmt(f.kcal)} kcal / 100 ${U(f)}`, f.lastGrams ? `zuletzt ${fmt(f.lastGrams)} ${U(f)}` : ''].filter(Boolean).join(' · '))}</div></div>
             <div class="item-val">›</div></button></li>`).join('')}</ul>` : ''}`;
       $('#sScan').onclick = () => pushScreen(scanScreen(makeNext));
       $('#sSearch').onclick = () => pushScreen(searchScreen(makeNext));
       $('#sFav').onclick = () => pushScreen(favPickScreen(makeNext));
-      $('#sManual').onclick = () => pushScreen(manualScreen({ mode: 'pick', makeNext }));
-      if (opts.meal) $('#sIdeas').onclick = () => pushScreen(ideasScreen({ meal: opts.meal, date: opts.date }));
+      $('#sManual').onclick = () => pushScreen(manualScreen({ mode: 'pick', makeNext, drink: opts.meal === 'drinks' }));
+      if (opts.meal && opts.meal !== 'drinks') $('#sIdeas').onclick = () => pushScreen(ideasScreen({ meal: opts.meal, date: opts.date }));
       on(body, '[data-recent]', 'click', (e, el) => pushScreen(makeNext(recent[+el.dataset.recent])));
     }
   };
@@ -942,7 +953,7 @@ function amountScreen(src, opts) {
   const isEdit = opts.mode === 'edit';
   const isLog = opts.mode === 'log' || isEdit;
   const st = {
-    meal: opts.meal || (isEdit ? opts.entry.meal : 'snack'),
+    meal: isEdit ? opts.entry.meal : (food.drink && opts.mode === 'log' ? 'drinks' : opts.meal || 'snack'),
     unit: (src.portions || src.lastPortions || (!isEdit && food.portionG && !src.lastGrams && opts.mode !== 'ingredient')) && food.portionG ? 'portion' : 'g',
     grams: src.grams || src.lastGrams || (opts.mode === 'ingredient' ? 100 : (food.portionG || 100)),
     portionG: food.portionG,
@@ -956,11 +967,11 @@ function amountScreen(src, opts) {
     render(body) {
       body.innerHTML = `
         <div class="product-head">
-          <h3>${src.type === 'recipe' ? '<span class="badge">Rezept</span>' : ''}${esc(food.name)}</h3>
-          <div class="muted small">${esc([food.brand, `pro 100 g: ${fmt(food.kcal)} kcal · ${fmt(food.protein, 1)} g Eiweiß · ${fmt(food.carbs, 1)} g KH · ${fmt(food.fat, 1)} g Fett`].filter(Boolean).join(' · '))}</div>
+          <h3>${src.type === 'recipe' ? '<span class="badge">Rezept</span>' : ''}${food.drink ? '<span class="badge drink">🥤 Getränk</span>' : ''}${esc(food.name)}</h3>
+          <div class="muted small">${esc([food.brand, `pro 100 ${U(food)}: ${fmt(food.kcal)} kcal · ${fmt(food.protein, 1)} g Eiweiß · ${fmt(food.carbs, 1)} g KH · ${fmt(food.fat, 1)} g Fett`].filter(Boolean).join(' · '))}</div>
         </div>
         <div class="seg" id="unitSeg">
-          <button data-u="g">Gramm</button><button data-u="portion">Portionen</button>
+          <button data-u="g">${food.drink ? 'Milliliter' : 'Gramm'}</button><button data-u="portion">Portionen</button>
         </div>
         <div id="portionSize"></div>
         <div class="amount-row">
@@ -983,21 +994,21 @@ function amountScreen(src, opts) {
         $$('#unitSeg button', body).forEach((b) => b.classList.toggle('on', b.dataset.u === st.unit));
         if (isLog) $$('#mealSeg button', body).forEach((b) => b.classList.toggle('on', b.dataset.m === st.meal));
         if (st.unit === 'portion') {
-          $('#portionSize', body).innerHTML = `<label class="field"><span>1 Portion = … g</span>
+          $('#portionSize', body).innerHTML = `<label class="field"><span>1 Portion = … ${U(food)}</span>
             <input class="input" id="pSize" inputmode="decimal" value="${inputVal(st.portionG)}" placeholder="z. B. 30"></label>`;
           $('#pSize', body).oninput = (e) => { st.portionG = num(e.target.value) || null; update(true); };
         } else $('#portionSize', body).innerHTML = '';
         if (!fromInput) valEl.value = inputVal(st.unit === 'portion' ? st.portions : st.grams);
-        const chips = st.unit === 'portion' ? [0.5, 1, 1.5, 2, 3] : [25, 50, 100, 150, 200, 250];
-        $('#chips', body).innerHTML = chips.map((c) => `<button class="chip" data-c="${c}">${fmt(c, 1)}${st.unit === 'g' ? ' g' : ''}</button>`).join('');
+        const chips = st.unit === 'portion' ? [0.5, 1, 1.5, 2, 3] : food.drink ? [100, 200, 250, 330, 500, 1000] : [25, 50, 100, 150, 200, 250];
+        $('#chips', body).innerHTML = chips.map((c) => `<button class="chip" data-c="${c}">${fmt(c, 1)}${st.unit === 'g' ? ' ' + U(food) : ''}</button>`).join('');
         on(body, '#chips .chip', 'click', (e, el) => { setVal(+el.dataset.c); });
         refreshPreview();
       };
       const refreshPreview = () => {
         const g = grams();
         $('#preview', body).innerHTML = (st.unit === 'portion' && !st.portionG)
-          ? '<p class="hint">Bitte Portionsgröße in Gramm angeben.</p>'
-          : `${st.unit === 'portion' ? `<p class="hint" style="margin:0 0 6px">= ${fmt(g)} g</p>` : ''}${nutrGrid(nutrOf(food, g))}`;
+          ? `<p class="hint">Bitte Portionsgröße in ${food.drink ? 'ml' : 'Gramm'} angeben.</p>`
+          : `${st.unit === 'portion' ? `<p class="hint" style="margin:0 0 6px">= ${fmt(g)} ${U(food)}</p>` : ''}${nutrGrid(nutrOf(food, g))}`;
       };
       const setVal = (v) => {
         v = Math.max(0, Math.round(v * 100) / 100);
@@ -1010,8 +1021,8 @@ function amountScreen(src, opts) {
         refreshPreview();
       };
       valEl.onfocus = () => valEl.select();
-      $('#aMinus', body).onclick = () => setVal((st.unit === 'portion' ? st.portions : st.grams) - (st.unit === 'portion' ? 0.5 : 10));
-      $('#aPlus', body).onclick = () => setVal((st.unit === 'portion' ? st.portions : st.grams) + (st.unit === 'portion' ? 0.5 : 10));
+      $('#aMinus', body).onclick = () => setVal((st.unit === 'portion' ? st.portions : st.grams) - (st.unit === 'portion' ? 0.5 : food.drink ? 50 : 10));
+      $('#aPlus', body).onclick = () => setVal((st.unit === 'portion' ? st.portions : st.grams) + (st.unit === 'portion' ? 0.5 : food.drink ? 50 : 10));
       on(body, '#unitSeg button', 'click', (e, el) => {
         if (el.dataset.u === st.unit) return;
         if (el.dataset.u === 'portion') { if (st.portionG) st.portions = Math.round((st.grams / st.portionG) * 100) / 100 || 1; }
@@ -1141,7 +1152,11 @@ function scanScreen(makeNext) {
         try {
           const food = await fetchProduct(code);
           if (stack[stack.length - 1] !== screen) return;
-          if (food) { db.stats.scans = (db.stats.scans || 0) + 1; save(); pushScreen(makeNext(food)); return; }
+          if (food) {
+            db.stats.scans = (db.stats.scans || 0) + 1; save();
+            if (food.drink) toast('🥤 Getränk erkannt – wird unter Getränke eingetragen');
+            pushScreen(makeNext(food)); return;
+          }
           status.textContent = `Produkt ${code} nicht gefunden.`;
           $('#scanResult', body).innerHTML = `<p class="muted">Dieses Produkt ist (noch) nicht in Open Food Facts. Trag die Werte von der Verpackung ein – es wird mit dem Barcode gespeichert, sodass der nächste Scan klappt.</p>
             <button class="btn primary" id="toManual">✏️ Von Hand eintragen</button>
@@ -1180,6 +1195,15 @@ function scanScreen(makeNext) {
 }
 
 // ---------- Open Food Facts ----------
+// Getränk? Kategorie „Getränke“/„Milch“ – Pulver, Kaffeebohnen und Teebeutel nur, wenn die Packung in ml/l angegeben ist.
+function isDrinkOff(p) {
+  const cats = p.categories_tags || [];
+  const bev = cats.some((c) => /^en:(beverages|drinks|milks|plant-based-milks|waters|sodas|juices|fruit-juices|nectars|beers|wines|smoothies|energy-drinks|iced-teas|alcoholic-beverages)$/.test(c));
+  if (!bev) return false;
+  const liquid = /^(ml|cl|dl|l)$/i.test(p.product_quantity_unit || '') || /\d\s*(ml|cl|dl|l|liter)\b/i.test(p.quantity || '');
+  const dry = cats.some((c) => /^en:(instant-beverages|dehydrated-beverages|beverage-preparations|coffees|teas|cocoa-and-its-products|syrups|powdered-milks|beverages-powders)$/.test(c) || /powder|instant|dried/.test(c));
+  return liquid || !dry;
+}
 function parseOff(p) {
   if (!p) return null;
   const n = p.nutriments || {};
@@ -1199,6 +1223,7 @@ function parseOff(p) {
     portionG: sq > 0 ? sq : null,
     portionName: p.serving_size || '',
     barcode: p.code || '',
+    drink: isDrinkOff(p),
     missingNutr: !Number.isFinite(kcal)
   };
 }
@@ -1302,15 +1327,16 @@ function favPickScreen(makeNext) {
 // mode 'pick': danach weiter mit makeNext; mode 'favorite': Favorit anlegen/bearbeiten
 function manualScreen(opts) {
   const f = opts.food || {};
-  const st = { per: 'g100' };
+  const st = { per: 'g100', drink: !!(f.drink || opts.drink) };
   return {
     title: opts.food ? 'Favorit bearbeiten' : opts.mode === 'favorite' ? 'Neues Lebensmittel' : 'Von Hand eintragen',
     render(body) {
       body.innerHTML = `
         <label class="field"><span>Name *</span><input class="input" id="mName" value="${esc(f.name)}" placeholder="z. B. Magerquark"></label>
         <label class="field"><span>Marke (optional)</span><input class="input" id="mBrand" value="${esc(f.brand)}"></label>
+        <label class="check"><input type="checkbox" id="mDrink" ${st.drink ? 'checked' : ''}> 🥤 Das ist ein Getränk (ml statt g)</label>
         <label class="field"><span>Nährwerte gelten für</span></label>
-        <div class="seg" id="perSeg"><button data-p="g100">100 g</button><button data-p="portion">1 Portion</button></div>
+        <div class="seg" id="perSeg"><button data-p="g100" id="per100">100 g</button><button data-p="portion">1 Portion</button></div>
         <label class="field" id="pWrap"><span id="pLabel">Portionsgröße in g (optional)</span>
           <input class="input" id="mPortion" inputmode="decimal" value="${inputVal(f.portionG)}" placeholder="z. B. 250"></label>
         <div class="fields2">
@@ -1326,8 +1352,11 @@ function manualScreen(opts) {
 
       const draw = () => {
         $$('#perSeg button', body).forEach((b) => b.classList.toggle('on', b.dataset.p === st.per));
-        $('#pLabel', body).textContent = st.per === 'portion' ? 'Gewicht einer Portion in g (wenn unbekannt: leer lassen)' : 'Portionsgröße in g (optional)';
+        const u = st.drink ? 'ml' : 'g';
+        $('#per100', body).textContent = '100 ' + u;
+        $('#pLabel', body).textContent = st.per === 'portion' ? `${st.drink ? 'Menge' : 'Gewicht'} einer Portion in ${u} (wenn unbekannt: leer lassen)` : `Portionsgröße in ${u} (optional)`;
       };
+      $('#mDrink', body).onchange = (e) => { st.drink = e.target.checked; draw(); };
       on(body, '#perSeg button', 'click', (e, el) => { st.per = el.dataset.p; draw(); });
       draw();
 
@@ -1347,7 +1376,7 @@ function manualScreen(opts) {
           kcal *= k; protein *= k; carbs *= k; fat *= k;
         }
         const r1 = (v) => Math.round(v * 10) / 10;
-        const food = { name, brand: $('#mBrand', body).value.trim(), kcal: r1(kcal), protein: r1(protein), carbs: r1(carbs), fat: r1(fat), portionG, portionName, barcode: $('#mCode', body).value.replace(/\D/g, '') };
+        const food = { name, brand: $('#mBrand', body).value.trim(), kcal: r1(kcal), protein: r1(protein), carbs: r1(carbs), fat: r1(fat), portionG, portionName, barcode: $('#mCode', body).value.replace(/\D/g, ''), drink: st.drink };
 
         if (opts.mode === 'favorite') {
           if (opts.food) Object.assign(opts.food, foodData(food)); else db.foods.push({ id: uid(), type: 'food', ...foodData(food) });
@@ -1389,7 +1418,7 @@ function recipeScreen(recipe) {
         ${st.ingredients.length ? `<ul class="list">${st.ingredients.map((i, idx) => {
           const n = nutrOf(i, i.grams);
           return `<li><button class="item" data-ing="${idx}"><div class="item-main"><div class="item-name">${esc(i.name)}</div>
-            <div class="item-sub">${fmt(i.grams)} g</div></div><div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div></button></li>`;
+            <div class="item-sub">${fmt(i.grams)} ${U(i)}</div></div><div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div></button></li>`;
         }).join('')}</ul>` : '<p class="empty">Noch keine Zutaten.</p>'}
         <button class="btn ghost" id="rAdd">＋ Zutat hinzufügen</button>
         <div class="fields2" style="margin-top:16px">

@@ -382,3 +382,8 @@ table.calc small { font-weight: 400; font-size: 12px; }
 .ings .item-val small.muted { color: var(--muted); font-size: 12px; }
 .steps { line-height: 1.55; margin: 0 0 12px; }
 .btn.ideabtn { margin: -6px 0 16px; background: #1d2a22; border: 2px solid #2f4a37; }
+
+/* ---------- Getränke ---------- */
+.seg.meals button { font-size: 12px; padding: 0 1px; }
+.badge.drink { color: var(--blue); }
+.btn.water { color: var(--blue); }
