@@ -496,3 +496,8 @@ table.days, table.calc { font-variant-numeric: tabular-nums; }
 .sh-amt small { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .sh-item.done .sh-name, .sh-item.done .sh-amt { color: var(--faint); text-decoration: line-through; }
 .sh-recipes .item-name { white-space: normal; }
+
+/* ---------- Großer Bildschirm (PC) ---------- */
+@media (min-width: 700px) {
+  .tabbar { padding-left: calc((100vw - 640px) / 2); padding-right: calc((100vw - 640px) / 2); }
+}
