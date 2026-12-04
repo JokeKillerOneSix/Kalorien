@@ -121,9 +121,9 @@ function ideaDetailScreen(r, ctx = {}) {
   const st = { meal: ctx.meal || RECIPE_CATS[r.cat].meal, portions: r.servings };
   const ingsHtml = (p) => `<h3 style="margin:22px 0 6px">Zutaten für ${fmt(p, 1)} ${p === 1 ? 'Portion' : 'Portionen'}</h3>
     <ul class="list ings">${r.ingredients.map((i) => {
-      const g = (i.grams * p) / r.servings;
+      const a = ingAmount(i.id, (i.grams * p) / r.servings);
       return `<li><div class="item static"><div class="item-main"><div class="item-name">${esc(i.name)}</div></div>
-        <div class="item-val">${fmt(g, g < 10 ? 1 : 0)} g</div></div></li>`;
+        <div class="item-val">${esc(a.main)}${a.sub ? `<small class="muted">${esc(a.sub)}</small>` : ''}</div></div></li>`;
     }).join('')}</ul>`;
   const screen = {
     title: RECIPE_CATS[r.cat].name,

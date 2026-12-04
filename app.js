@@ -1432,7 +1432,7 @@ function recipeScreen(recipe) {
         ${st.ingredients.length ? `<ul class="list">${st.ingredients.map((i, idx) => {
           const n = nutrOf(i, i.grams);
           return `<li><button class="item" data-ing="${idx}"><div class="item-main"><div class="item-name">${esc(i.name)}</div>
-            <div class="item-sub">${fmt(i.grams)} ${U(i)}</div></div><div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div></button></li>`;
+            <div class="item-sub">${(() => { const a = ingAmount(i.name, i.grams, { drink: i.drink }); return esc(a.main + (a.sub ? ' · ' + a.sub : '')); })()}</div></div><div class="item-val">${fmt(n.kcal)} kcal<small>${fmt(n.protein, 1)} g E</small></div></button></li>`;
         }).join('')}</ul>` : '<p class="empty">Noch keine Zutaten.</p>'}
         <button class="btn ghost" id="rAdd">＋ Zutat hinzufügen</button>
         <div class="fields2" style="margin-top:16px">

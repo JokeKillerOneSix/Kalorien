@@ -27,6 +27,30 @@ const SHOP_PIECE = {
   brokkoli: [450, 'Kopf', 'Köpfe'], blumenkohl: [800, 'Kopf', 'Köpfe']
 };
 SHOP_AREA_OF.thunfisch = 'dry';
+SHOP_PIECE.eiklar = [33, 'Eiklar', 'Eiklar'];
+
+/** Menge einer Zutat lesbar machen: Eier als Stückzahl, sonst g/ml plus ungefähre Stückzahl.
+    Liefert { main, sub } – z. B. { main: '3 Eier', sub: '180 g' } oder { main: '150 g', sub: 'ca. 1 Paprika' } */
+function ingAmount(idOrName, grams, opts = {}) {
+  const id = ING[idOrName] ? idOrName : ING_BY_NAME()[idOrName] || null;
+  const g = opts.round ? shopRound(grams) : grams;
+  const unit = (id && SHOP_ML.has(id)) || opts.drink ? 'ml' : 'g';
+  const gTxt = `${fmt(g, g < 10 ? 1 : 0)} ${unit}`;
+  const pc = id && SHOP_PIECE[id];
+  if (id === 'ei') {
+    const n = grams / 60;
+    // Einkauf: aufrunden auf ganze Eier; Rezept: auf halbe Eier runden
+    const cnt = opts.round ? Math.max(1, Math.ceil(n - 0.2)) : Math.max(0.5, Math.round(n * 2) / 2);
+    return { main: `${fmt(cnt, 1)} ${cnt > 1 ? 'Eier' : 'Ei'}`, sub: gTxt };
+  }
+  if (pc) {
+    const n = grams / pc[0];
+    const nr = n < 1 ? (n <= 0.35 ? 0.25 : n <= 0.6 ? 0.5 : 1) : Math.round(n * 2) / 2;
+    const nTxt = nr === 0.25 ? '¼' : nr === 0.5 ? '½' : fmt(nr, 1);
+    return { main: gTxt, sub: `ca. ${nTxt} ${nr > 1 ? pc[2] : pc[1]}` };
+  }
+  return { main: gTxt, sub: '' };
+}
 const ING_BY_NAME = () => {
   if (!ING_BY_NAME.m) { ING_BY_NAME.m = {}; Object.entries(ING).forEach(([id, d]) => { ING_BY_NAME.m[d[0]] = id; }); }
   return ING_BY_NAME.m;
@@ -72,15 +96,9 @@ function shoppingItems() {
   }
   const items = Object.values(byKey);
   items.forEach((it) => {
-    const g = shopRound(it.grams);
-    it.amount = `${fmt(g)} ${it.ml ? 'ml' : 'g'}`;
-    const pc = it.id && SHOP_PIECE[it.id];
-    if (pc) {
-      const n = it.grams / pc[0];
-      const nr = n < 1 ? (n <= 0.6 ? 0.5 : 1) : Math.round(n * 2) / 2;
-      it.piece = `(ca. ${fmt(nr, 1)} ${nr > 1 ? pc[2] : pc[1]})`;
-      if (it.id === 'ei') { it.amount = `${Math.max(1, Math.ceil(n - 0.2))} ${Math.ceil(n - 0.2) > 1 ? 'Eier' : 'Ei'}`; it.piece = `(${fmt(g)} g)`; }
-    }
+    const a = ingAmount(it.id || it.name, it.grams, { round: true, drink: it.ml });
+    it.amount = a.main;
+    it.piece = a.sub ? `(${a.sub})` : '';
   });
   return SHOP_AREAS.map((a) => ({ ...a, items: items.filter((x) => x.area === a.id).sort((x, y) => x.name.localeCompare(y.name, 'de')) }))
     .filter((a) => a.items.length);
