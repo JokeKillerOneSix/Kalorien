@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0614">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GTA VI Trophäen">
+<title>GTA VI Trophäen-Guide</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff2e88'/%3E%3Cstop offset='1' stop-color='%23ff8a3d'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='%230b0614'/%3E%3Ccircle cx='50' cy='50' r='30' fill='url(%23g)'/%3E%3Ctext x='50' y='62' font-size='34' font-family='Arial' font-weight='900' text-anchor='middle' fill='%230b0614'%3EVI%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%230b0614'/%3E%3Ccircle cx='50' cy='50' r='32' fill='%23ff2e88'/%3E%3Ctext x='50' y='62' font-size='34' font-family='Arial' font-weight='900' text-anchor='middle' fill='%230b0614'%3EVI%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0b0614; --bg2:#140a24; --card:#1a0f2e; --card2:#22143a; --line:#3a2558;
+  --pink:#ff2e88; --orange:#ff8a3d; --teal:#19e3d0; --purple:#a35cff; --yellow:#ffd23f;
+  --text:#f7eefe; --muted:#b9a7cf; --red:#ff3b5c; --green:#3dffa8;
+  --plat:#cfe7ff; --gold:#ffc83d; --silver:#c9d1dc; --bronze:#d98a4e;
+  --radius:16px; --nav-h:68px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);
+  background-image:
+    radial-gradient(1200px 500px at 50% -200px, rgba(255,46,136,.28), transparent 70%),
+    radial-gradient(800px 400px at 110% 10%, rgba(25,227,208,.12), transparent 70%),
+    linear-gradient(180deg,#120826 0%, var(--bg) 40%);
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px; line-height:1.45;
+  min-height:100vh;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 16px);
+}
+a{color:var(--teal)}
+button{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 14px}
+
+/* Header */
+header.top{
+  position:sticky;top:0;z-index:20;
+  background:linear-gradient(180deg, rgba(11,6,20,.97), rgba(11,6,20,.88));
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,46,136,.25);
+  padding:calc(env(safe-area-inset-top) + 10px) 0 10px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  font-weight:900;font-style:italic;font-size:26px;letter-spacing:-1px;line-height:1;
+  background:linear-gradient(135deg,var(--pink),var(--orange) 55%,var(--yellow));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 10px rgba(255,46,136,.55));
+}
+.brand-sub{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:2px}
+.brand-sub b{color:var(--teal)}
+.mini-prog{margin-left:auto;text-align:right;font-size:12px;color:var(--muted)}
+.mini-prog strong{display:block;font-size:18px;color:var(--text)}
+
+h1,h2,h3{margin:0}
+.page-title{
+  font-size:28px;font-weight:900;font-style:italic;letter-spacing:-.5px;margin:18px 0 4px;
+  background:linear-gradient(90deg,var(--pink),var(--orange));-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.page-sub{color:var(--muted);margin:0 0 14px;font-size:14px}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--teal);margin:22px 0 10px;text-shadow:0 0 12px rgba(25,227,208,.5)}
+
+.card{
+  background:linear-gradient(160deg,var(--card2),var(--card));
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px;margin-bottom:12px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+}
+.neon-border{border-color:rgba(255,46,136,.55);box-shadow:0 0 0 1px rgba(255,46,136,.2),0 0 24px rgba(255,46,136,.18)}
+
+/* Progress */
+.bar{height:14px;border-radius:99px;background:#2a1a40;overflow:hidden;border:1px solid #3a2558}
+.bar > i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,var(--pink),var(--orange),var(--yellow));
+  box-shadow:0 0 12px rgba(255,46,136,.7);transition:width .4s ease}
+.bar.teal > i{background:linear-gradient(90deg,var(--teal),#5cf2ff);box-shadow:0 0 10px rgba(25,227,208,.6)}
+.bar.small{height:8px}
+.big-num{font-size:44px;font-weight:900;line-height:1;font-style:italic}
+.big-num small{font-size:18px;color:var(--muted);font-style:normal;font-weight:600}
+.pct{font-size:20px;font-weight:800;color:var(--yellow);text-shadow:0 0 12px rgba(255,210,63,.5)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:12px;padding:12px}
+.stat .k{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted)}
+.stat .v{font-size:19px;font-weight:800;margin-top:2px}
+.stat .n{font-size:12px;color:var(--muted);margin-top:2px}
+.type-counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.tc{flex:1;min-width:70px;text-align:center;padding:8px 4px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line);font-size:12px;color:var(--muted)}
+.tc b{display:block;font-size:17px}
+
+/* Warning box */
+.warn{
+  display:block;width:100%;text-align:left;cursor:pointer;
+  background:linear-gradient(135deg,rgba(255,59,92,.25),rgba(255,138,61,.18));
+  border:2px solid var(--red);border-radius:var(--radius);padding:16px;margin:14px 0;
+  box-shadow:0 0 24px rgba(255,59,92,.35);
+  animation:pulse 2.4s ease-in-out infinite;
+}
+@keyframes pulse{50%{box-shadow:0 0 36px rgba(255,59,92,.6)}}
+.warn .wt{font-size:20px;font-weight:900;color:#fff;text-transform:uppercase;letter-spacing:.5px}
+.warn p{margin:6px 0 0;color:#ffd9df;font-size:14px}
+.warn .go{display:inline-block;margin-top:10px;font-weight:800;color:var(--yellow)}
+
+/* Chips / filters */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;min-height:40px;padding:8px 14px;border-radius:99px;cursor:pointer;
+  background:#1d1132;border:1px solid var(--line);color:var(--muted);font-size:14px;font-weight:600;white-space:nowrap;
+}
+.chip.on{background:linear-gradient(135deg,var(--pink),var(--orange));color:#1a0612;border-color:transparent;box-shadow:0 0 14px rgba(255,46,136,.5)}
+.chip.teal.on{background:linear-gradient(135deg,var(--teal),#5cf2ff);box-shadow:0 0 14px rgba(25,227,208,.5)}
+.search{
+  width:100%;min-height:48px;padding:12px 14px 12px 42px;border-radius:14px;border:1px solid var(--line);
+  background:#140a24 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23b9a7cf' stroke-width='2.5'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center;
+  color:var(--text);font-size:16px;margin-bottom:10px;outline:none;
+}
+.search:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(25,227,208,.2)}
+.count-line{font-size:13px;color:var(--muted);margin:2px 0 10px}
+
+/* Trophy cards */
+.tro{padding:0;overflow:hidden}
+.tro.done{opacity:.62}
+.tro.done .tname{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.4)}
+.tro-head{display:flex;gap:12px;padding:14px;align-items:flex-start}
+.check{
+  flex:0 0 auto;width:44px;height:44px;border-radius:12px;border:2px solid var(--line);
+  background:#120a20;cursor:pointer;display:grid;place-items:center;font-size:22px;color:transparent;
+  transition:all .15s;
+}
+.check.on{background:linear-gradient(135deg,var(--teal),#5cf2ff);border-color:transparent;color:#06221f;box-shadow:0 0 14px rgba(25,227,208,.6)}
+.check:active{transform:scale(.92)}
+.tro-body{flex:1;min-width:0}
+.tname{font-size:17px;font-weight:800;line-height:1.25;word-wrap:break-word}
+.tdesc{color:var(--muted);font-size:14px;margin-top:3px}
+.trow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.type{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:3px 8px;border-radius:6px;color:#1a0f2e}
+.type.platin{background:linear-gradient(135deg,#e8f4ff,#9fc8ff);box-shadow:0 0 10px rgba(159,200,255,.6)}
+.type.gold{background:linear-gradient(135deg,#ffe28a,#ffb300)}
+.type.silber{background:linear-gradient(135deg,#f1f4f8,#a9b3c1)}
+.type.bronze{background:linear-gradient(135deg,#f0b07c,#b8682e)}
+.tro.t-platin{border-left:4px solid var(--plat)}
+.tro.t-gold{border-left:4px solid var(--gold)}
+.tro.t-silber{border-left:4px solid var(--silver)}
+.tro.t-bronze{border-left:4px solid var(--bronze)}
+.badge{font-size:10.5px;font-weight:800;padding:3px 7px;border-radius:6px;letter-spacing:.6px;text-transform:uppercase;border:1px solid}
+.b-missable{background:rgba(255,59,92,.2);color:#ff8095;border-color:var(--red)}
+.b-story{background:rgba(163,92,255,.18);color:#c9a2ff;border-color:var(--purple)}
+.b-easy{background:rgba(61,255,168,.14);color:var(--green);border-color:rgba(61,255,168,.6)}
+.b-online{background:rgba(92,242,255,.14);color:#8ff6ff;border-color:#5cf2ff}
+.b-grind{background:rgba(255,138,61,.16);color:#ffb37f;border-color:var(--orange)}
+.b-hidden{background:rgba(255,255,255,.06);color:var(--muted);border-color:var(--line)}
+.unconf{font-size:11px;font-weight:700;color:var(--yellow);background:rgba(255,210,63,.1);border:1px dashed rgba(255,210,63,.6);padding:2px 7px;border-radius:6px}
+.diff{font-size:12px;color:var(--muted);letter-spacing:1px}
+.diff b{color:var(--orange)}
+.toggle{
+  width:100%;min-height:46px;border:0;border-top:1px solid var(--line);background:rgba(0,0,0,.2);
+  color:var(--teal);font-weight:700;font-size:14px;cursor:pointer;display:flex;justify-content:center;align-items:center;gap:6px;
+}
+.guide{padding:0 14px 14px;font-size:14.5px;color:#e6dbf3;display:none;background:rgba(0,0,0,.2)}
+.guide.open{display:block}
+.guide p{margin:10px 0 0}
+.guide ul{margin:8px 0 0;padding-left:20px}
+.guide li{margin:4px 0}
+.spoiler{
+  width:100%;min-height:44px;border:1px dashed var(--line);border-radius:10px;background:rgba(0,0,0,.25);
+  color:var(--muted);cursor:pointer;font-size:14px;margin-top:6px;
+}
+
+/* Missables */
+.miss{border-color:rgba(255,59,92,.7)}
+.miss h4{margin:0 0 6px;font-size:18px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--orange);font-weight:800;white-space:nowrap}
+.kv dd{margin:0;color:#e6dbf3}
+
+/* Roadmap */
+.phase{position:relative}
+.phase-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.phase-num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px;color:#1a0612;
+  background:linear-gradient(135deg,var(--pink),var(--orange));box-shadow:0 0 14px rgba(255,46,136,.6);flex:0 0 auto}
+.phase-head h4{margin:0;font-size:18px}
+.phase-head .sub{font-size:13px;color:var(--muted)}
+.step{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(58,37,88,.6);cursor:pointer}
+.step:first-of-type{border-top:0}
+.step .check{width:38px;height:38px;font-size:18px}
+.step-text{flex:1;font-size:15px;padding-top:6px}
+.step.done .step-text{color:var(--muted);text-decoration:line-through}
+
+/* Collectibles */
+.cat-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cat-head h4{margin:0;font-size:17px}
+.cat-count{font-weight:900;font-size:16px;color:var(--yellow);white-space:nowrap}
+.cat-meta{font-size:13px;color:var(--muted);margin:4px 0 8px}
+.item{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid rgba(58,37,88,.6)}
+.item .check{width:40px;height:40px;font-size:18px}
+.item-name{font-weight:700}
+.item-loc{font-size:13.5px;color:#d9cbe9;margin-top:2px}
+.item-lm{font-size:12.5px;color:var(--teal);margin-top:2px}
+.reg-tag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#1a0612;background:var(--teal);padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:middle}
+.stepper-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(58,37,88,.6)}
+.stepper-row .rn{flex:1;font-size:14.5px}
+.sbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:#1d1132;font-size:22px;font-weight:800;cursor:pointer}
+.sbtn:active{transform:scale(.92)}
+.sbtn.plus{background:linear-gradient(135deg,var(--pink),var(--orange));color:#1a0612;border:0}
+.sval{width:58px;text-align:center;font-weight:900;font-size:18px;background:transparent;border:0;color:var(--text)}
+.collapse-btn{width:100%;min-height:44px;margin-top:8px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--teal);font-weight:700;cursor:pointer}
+.map-links a{display:block;padding:12px 0;border-top:1px solid rgba(58,37,88,.6);text-decoration:none;font-weight:600}
+.map-links a:first-child{border-top:0}
+
+/* Tips */
+.tip h4{margin:0 0 6px;font-size:17px}
+.tip p,.tip li{font-size:14.5px;color:#e6dbf3}
+.tip ul{padding-left:20px;margin:6px 0 0}
+.tip p{margin:6px 0 0}
+
+/* Buttons */
+.btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:12px 16px;margin-top:10px;
+  border-radius:14px;border:0;cursor:pointer;font-weight:800;font-size:15.5px;
+  background:linear-gradient(135deg,var(--pink),var(--orange));color:#1a0612;box-shadow:0 0 16px rgba(255,46,136,.4);
+}
+.btn.sec{background:#1d1132;color:var(--text);border:1px solid var(--line);box-shadow:none}
+.btn.teal{background:linear-gradient(135deg,var(--teal),#5cf2ff);color:#06221f;box-shadow:0 0 16px rgba(25,227,208,.35)}
+.btn.danger{background:transparent;border:2px solid var(--red);color:#ff8095;box-shadow:none}
+textarea{width:100%;min-height:120px;margin-top:10px;border-radius:12px;border:1px solid var(--line);background:#120a20;color:var(--text);padding:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.switch-row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;cursor:pointer}
+.sw{width:56px;height:32px;border-radius:99px;background:#2a1a40;border:1px solid var(--line);position:relative;flex:0 0 auto;transition:.2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:var(--muted);transition:.2s}
+.sw.on{background:linear-gradient(135deg,var(--teal),#5cf2ff)}
+.sw.on::after{left:27px;background:#06221f}
+.src li{margin:8px 0;font-size:14px;word-break:break-word}
+.src .d{color:var(--muted);font-size:12px}
+.note{font-size:13.5px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+
+/* Bottom nav */
+nav.bottom{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;
+  background:rgba(11,6,20,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,46,136,.35);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+nav.bottom .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.bottom button{
+  height:var(--nav-h);border:0;background:transparent;cursor:pointer;color:var(--muted);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:10px;font-weight:700;padding:0 2px;
+}
+nav.bottom button .ic{font-size:21px;line-height:1;filter:grayscale(.6)}
+nav.bottom button.on{color:var(--pink)}
+nav.bottom button.on .ic{filter:none;transform:scale(1.1);text-shadow:0 0 12px rgba(255,46,136,.9)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 20px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(135deg,var(--teal),#5cf2ff);color:#06221f;font-weight:800;padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.view{display:none}
+.view.on{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (min-width:760px){
+  nav.bottom button{font-size:12px}
+  .page-title{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap brand">
+    <div>
+      <div class="logo">GTA VI</div>
+      <div class="brand-sub">Trophäen-Guide · <b>PS5</b></div>
+    </div>
+    <div class="mini-prog"><strong id="hdrCount">0/55</strong>Trophäen</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="view on" id="v-home"></section>
+  <section class="view" id="v-trophies"></section>
+  <section class="view" id="v-missable"></section>
+  <section class="view" id="v-roadmap"></section>
+  <section class="view" id="v-collect"></section>
+  <section class="view" id="v-tips"></section>
+  <section class="view" id="v-info"></section>
+</main>
+
+<nav class="bottom" aria-label="Navigation">
+  <div class="in">
+    <button data-view="home" class="on"><span class="ic">🌴</span>Start</button>
+    <button data-view="trophies"><span class="ic">🏆</span>Trophäen</button>
+    <button data-view="missable"><span class="ic">⚠️</span>Verpassbar</button>
+    <button data-view="roadmap"><span class="ic">🗺️</span>Roadmap</button>
+    <button data-view="collect"><span class="ic">🦩</span>Sammeln</button>
+    <button data-view="tips"><span class="ic">💡</span>Tipps</button>
+    <button data-view="info"><span class="ic">⚙️</span>Info</button>
+  </div>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   DATEN – hier kannst du alles ergänzen oder korrigieren.
+   - unconfirmed:true  → Eintrag bekommt das Label „⚠️ unbestätigt“
+   - badges: "missable" | "story" | "easy" | "online" | "grind"
+   - diff: geschätzte Schwierigkeit 1 (sehr leicht) bis 5 (sehr schwer)
+   - hidden:true → versteckte Trophäe (Spoiler-Schutz in der App)
+   Stand der Recherche: 07.12.2026
+   ===================================================================== */
+const DATA = {
+  meta: {
+    game: "Grand Theft Auto VI",
+    platform: "PS5",
+    researchDate: "07.12.2026",
+    releaseDate: "19.11.2026",
+    totals: { all: 55, platin: 1, gold: 2, silber: 6, bronze: 46, hidden: 28 },
+    difficulty: "4/10",
+    difficultyNote: "Konsens der meisten Guides (u. a. PowerPyx). Ein Ausreißer nennt 7/10.",
+    time: "ca. 200 Std.",
+    timeNote: "Story 60–80 Std., Rest 100 %-Checkliste & Herausforderungen. Manche Guides: 250–300 Std.",
+    playthroughs: "1",
+    playthroughsNote: "Keine Schwierigkeitsgrade, alles nach der Story nachholbar.",
+    online: "Nein",
+    onlineNote: "Alle 55 Trophäen sind offline (Einzelspieler).",
+    missable: "1 (⚠️ umstritten)",
+    missableNote: "Positive Mental Attitude – Meditation in Kapitel 1."
+  },
+
+  trophies: [
+    // ---------- PLATIN ----------
+    { id:"plat", name:"Vice Got a Price!", type:"platin", diff:5, badges:["grind"], hidden:false,
+      desc:"Erhalte alle anderen Trophäen. („Glückwunsch! Du bist eine Legende von Leonida.“)",
+      guide:"<p>Schaltet automatisch frei, sobald du alle 54 anderen Trophäen hast. Folge der Roadmap: Story → Aufräumen → Grind.</p>" },
+
+    // ---------- GOLD ----------
+    { id:"longroad", name:"A Long Road", type:"gold", diff:4, badges:["grind"], hidden:false,
+      desc:"Erreiche 100 % Spielfortschritt.",
+      guide:"<p>Die 100 %-Checkliste erscheint erst nach der Story im Pausenmenü unter <b>Fortschritt → Statistiken → 100 % Komplettierung</b>. Laut mehreren Guides hat sie 35 Punkte (12 Story & Aufgaben, 20 Erkundung & Aktivitäten, 3 Entdeckung). Nichts davon ist verpassbar.</p><ul><li>u. a. 100 von 125 Kokain-Flamingos, 100 von 108 WAiNK-Orten, 90 von 100 Basketballkörben</li><li>70 von 80 Herausforderungen, 100 von 255 Tieren studieren</li><li>15 von 18 Meditationen, 30 von 34 Magazinen/Büchern/Comics, 300 Stunts</li></ul><p class='note'>Die genauen Zahlen weichen zwischen den Guides leicht ab – maßgeblich ist das Menü im Spiel.</p>" },
+    { id:"finale", name:"You Gotta Know When to Get Off", type:"gold", diff:2, badges:["story"], hidden:true,
+      desc:"Schließe die letzte Story-Mission ab (Kapitel 5).",
+      guide:"<p>Kommt automatisch mit dem Ende der Story. Nicht verpassbar. Danach wird die 100 %-Checkliste freigeschaltet.</p>" },
+
+    // ---------- SILBER ----------
+    { id:"stunts", name:"Cunning Stunts", type:"silber", diff:3, badges:["grind"], hidden:false,
+      desc:"Schließe 250 Stunts ab.",
+      guide:"<p>Es gibt laut Guides 397 Stunts: 130 Stuntsprünge, 202 „Under the Bridge“, 40 Messerflüge (Knife Flights) und 25 Basejumps. Beliebige 250 zählen. Für 100 % brauchst du 300.</p><p>Tipp: Stunts schon während der Story mitnehmen, wenn du ohnehin in der Gegend bist. Interaktive Karte nutzen (siehe Sammeln → Karten).</p>" },
+    { id:"shootist", name:"The Shootist", type:"silber", diff:4, badges:["grind"], hidden:false, unconfirmed:true,
+      desc:"Hol in allen Schießstand-Herausforderungen Gold.",
+      guide:"<p>Gilt in vielen Guides als eine der schwersten Trophäen. Ein Guide nennt <b>42 Herausforderungen</b>, Schießstände bei <b>Rodgers Ranch (Port Gellhorn)</b> und <b>Griffin (Balsero)</b> – diese Details sind nur aus einzelnen Quellen ⚠️.</p><ul><li>Bessere Waffen und Aufsätze vor schweren Challenges kaufen</li><li>Cheats (z. B. unendlicher Fokus) deaktivieren Trophäen – nicht nutzen</li></ul>" },
+    { id:"strangers", name:"Strangers & Freaks", type:"silber", diff:2, badges:[], hidden:false,
+      desc:"Schließe 8 Missionsstränge für Fremde in ganz Leonida ab.",
+      guide:"<p>Laut den meisten Guides zählen: <b>Dr. Merle, Freddie, Kirk, Kyle, Alvan West, Yago, Papa Audacity, Pilot Pete</b>.</p><p>Figuren mit <i>eigener</i> Trophäe (Billy, Andy, Tyrone, Bret, Randy, Kenton) zählen laut den meisten Guides <b>nicht</b>. Bei Papa Audacity, Randy, Kenton und Bret sind sich die Quellen uneinig ⚠️ – am sichersten: alle Stränge abschließen und den Zähler im Spiel prüfen.</p>" },
+    { id:"deck", name:"Don't Touch My Deck", type:"silber", diff:3, badges:["grind"], hidden:false,
+      desc:"Vervollständige 3 Sammelkarten-Sets.",
+      guide:"<p>Laut Guides gibt es 480 Karten in 18 Sets. Für die Trophäe reichen 3 komplette Sets, für 100 % brauchst du 15 Sets. Fortschritt unter Sammeln → Sammelkarten mitzählen.</p>" },
+    { id:"waink", name:"You WAiNKer!", type:"silber", diff:3, badges:["grind"], hidden:false,
+      desc:"„WAiNK It“ an 100 Orten.",
+      guide:"<p>WAiNK-Scans mit dem Handy an Sehenswürdigkeiten, Kuriositäten und Skulpturen. Gesamtzahl je nach Guide 108 oder 112 ⚠️. 100 werden für Trophäe und 100 % benötigt.</p>" },
+    { id:"vaults", name:"Maximum Withdrawal", type:"silber", diff:3, badges:[], hidden:false,
+      desc:"Raube 5 Banktresore aus und entkomme.",
+      guide:"<p>Bank-Jobs gehören auch zur 100 %-Checkliste (ein Guide nennt 22 Bank-Jobs). Vorher speichern, gute Fluchtfahrzeuge bereitstellen.</p>" },
+
+    // ---------- BRONZE: STORY (versteckt) ----------
+    { id:"ch1", name:"Paradise Lost", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe Kapitel 1 ab.", guide:"<p>Automatisch durch die Story. <b>Achtung:</b> Vor dem Ende von Kapitel 1 die Meditation mit Lucia im Haus von Jason erledigen (siehe Tab „Verpassbar“).</p>" },
+    { id:"ch2", name:"T**s Ass Drug Money", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe Kapitel 2 ab.", guide:"<p>Automatisch durch die Story.</p>" },
+    { id:"ch3", name:"Vice City, Baby!", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe Kapitel 3 ab.", guide:"<p>Automatisch durch die Story.</p>" },
+    { id:"ch4", name:"Top Of The World, Ma", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe Kapitel 4 ab.", guide:"<p>Automatisch durch die Story.</p>" },
+    { id:"m_fishing", name:"Just Like Paradise", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „Gone Fishing“ ab.", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_breakfast", name:"Trust", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „Breakfast Run“ ab (Kapitel 2).", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_cartel", name:"Break the Bank", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „The Cartel Heist“ ab.", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_child", name:"Family Matters", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „Child's Play“ ab.", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_headliners", name:"DWNFALL", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „Headliners“ ab.", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_vcia", name:"Hi-Jacked", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „VCIA Takedown“ ab.", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+    { id:"m_savage", name:"Snow Storm", type:"bronze", diff:1, badges:["story","easy"], hidden:true,
+      desc:"Schließe die Mission „Operation Savage Glory“ ab (Kapitel 5).", guide:"<p>Story-Mission, nicht verpassbar.</p>" },
+
+    // ---------- BRONZE: NEBENFIGUREN (versteckt) ----------
+    { id:"andy", name:"Road to Rehabilitation", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Schließe die letzte Mission von Andy ab.",
+      guide:"<p>Andy meldet sich in Kapitel 3. Seine 5 Aufträge müssen der Reihe nach erledigt werden.</p>" },
+    { id:"kenton", name:"This Was No Boat Accident", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Schließe die letzte Mission von Kenton ab.",
+      guide:"<p>Kentons Tauch-Aufträge beginnen in Kapitel 1. Er meldet sich später erneut bei Jason – also nachholbar.</p>" },
+    { id:"billy", name:"The Lone Rider", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Schließe die letzte Mission von Billy ab.",
+      guide:"<p>Billys Jobs öffnen sich nach der Mission „Coffee Break“ (Kapitel 2) im Thrillbilly Mudclub.</p>" },
+    { id:"randy", name:"Supply & Demand", type:"bronze", diff:3, badges:["grind"], hidden:true,
+      desc:"Schließe die letzte Mission von Randy ab.",
+      guide:"<p>Liefere alle Autos von Randys Wunschliste. Öffnet sich nach der Mission „Key Cloner“ (Kapitel 3). Bringt auch gutes Geld.</p>" },
+    { id:"tyrone", name:"Spin On This!", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Schließe die letzte Mission von Tyrone ab.",
+      guide:"<p>Zerstöre Tyrones synthetische Drogenlabore in Vice City. Laut einem Guide nur mit <b>Jason</b> spielbar ⚠️.</p>" },
+    { id:"bret", name:"Fair Game", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Erlege ein einzigartiges Tier für Bret.",
+      guide:"<p>Brets Jagdaufträge beginnen nach „Coffee Break“ (Kapitel 2). Ein sauberer Schuss bringt mehr Geld, ist aber nicht nötig. Laut einem Guide nur mit <b>Jason</b> ⚠️.</p>" },
+
+    // ---------- BRONZE: OFFENE WELT (sichtbar) ----------
+    { id:"retail", name:"Retail Therapy", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Raube mit deinem Partner 3 Läden hintereinander aus, ohne die Fahndungsstufe zu verlieren.",
+      guide:"<p>Drei Läden nah beieinander aussuchen, vorher ein schnelles Auto parken. Die Fahndung darf zwischen den Überfällen nicht abfallen – also zügig zum nächsten Laden.</p>" },
+    { id:"whip", name:"Whip It Good", type:"bronze", diff:2, badges:["grind"], hidden:false,
+      desc:"Entdecke 100 Fahrzeuge.",
+      guide:"<p>Ergibt sich beim normalen Spielen. Laut einem Guide gibt es 277 Fahrzeugmodelle. Neue Modelle zählen, sobald du sie fährst/entdeckst.</p>" },
+    { id:"gunslinger", name:"Gunslinger", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Schalte 5 Gegner in einem einzigen Einsatz des Kampf-Fokus aus.",
+      guide:"<p>Am besten in einer Mission oder Gang-Operation mit vielen Gegnern auf engem Raum. Fokus-Leiste voll machen (Meditationen erhöhen den Fokus).</p>" },
+    { id:"sneak", name:"Sneakthief", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Raube ein Juweliergeschäft aus, ohne entdeckt zu werden.",
+      guide:"<p>Laut Guides kommen Juwelier-Jobs in Kapitel 3 dazu. Vorher speichern – bei Entdeckung neu laden.</p>" },
+    { id:"blitz", name:"A Classic Blitz Play", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Raube einen Geldtransporter aus und entkomme.",
+      guide:"<p>Geldtransporter tauchen in der offenen Welt auf. Überfallen, Geld nehmen, Fahndung abschütteln.</p>" },
+    { id:"explore", name:"The Goodtime State", type:"bronze", diff:2, badges:["grind"], hidden:false,
+      desc:"Erkunde ganz Leonida.",
+      guide:"<p>Die gesamte Karte aufdecken. Am Ende fehlende Ecken mit einem Hubschrauber/Flugzeug abfliegen.</p>" },
+    { id:"master", name:"Master of None", type:"bronze", diff:1, badges:["easy"], hidden:false,
+      desc:"Probiere jede Art von Aktivität einmal aus.",
+      guide:"<p>U. a. Jagen, Schießstand, Rennen, Angeln, Drohnenrennen, Arcade. Nebenbei erledigen, wenn neue Aktivitäten auf der Karte auftauchen.</p>" },
+    { id:"topfun", name:"Top Fun", type:"bronze", diff:3, badges:[], hidden:false,
+      desc:"Gewinne an jedem Ort ein Top-Fun-Drohnenrennen.",
+      guide:"<p>Alle Drohnenrennen-Standorte auf der Karte abklappern. Drohnen-Zeitrennen gehören auch zur 100 %-Checkliste.</p>" },
+    { id:"races", name:"Earn Cash, Not Kudos", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Gewinne 20 verschiedene Rennen.",
+      guide:"<p>Schnellstes Auto der jeweiligen Klasse nehmen. Es müssen 20 <i>verschiedene</i> Rennen sein.</p>" },
+    { id:"fishing", name:"Baited My Tackle", type:"bronze", diff:1, badges:["easy"], hidden:false,
+      desc:"Schlage Cal in einer Angel-Herausforderung.",
+      guide:"<p>Angel-Herausforderung gegen Cal gewinnen.</p>" },
+    { id:"arcade", name:"Stick Fiddler", type:"bronze", diff:1, badges:["easy"], hidden:false,
+      desc:"Schließe ein Arcade-Spiel ab.",
+      guide:"<p>Ein beliebiges Arcade-Spiel einmal komplett durchspielen.</p>" },
+    { id:"meditate", name:"Positive Mental Attitude", type:"bronze", diff:2, badges:["missable"], hidden:false, unconfirmed:true,
+      desc:"Meditiere an jedem Ort in Leonida.",
+      guide:"<p><b>Möglicherweise verpassbar!</b> In Kapitel 1 (nach „Down to Earth“) bietet Lucia eine Meditation im Haus von Jason an – diese annehmen und prüfen, dass der Zähler 1/18 zeigt.</p><p>Insgesamt 18 Meditationen an 10 Orten: 8 Orte je einmal mit Jason und mit Lucia, dazu Jasons Haus und „Ascent“ (erscheint erst, wenn beide alle 8 Orte erledigt haben, nur gemeinsam). Alle Orte unter Sammeln → Meditationen.</p><p class='note'>Ob die Trophäe ohne die Kapitel-1-Meditation möglich ist, ist umstritten ⚠️ (einige Guides: nachholbar in Kapitel 2).</p>" },
+    { id:"hot", name:"Hot Together", type:"bronze", diff:2, badges:[], hidden:false,
+      desc:"Verliere mit deinem Partner eine 4-Sterne-Fahndung und entkomme.",
+      guide:"<p>4 Sterne provozieren (z. B. nach einem Überfall), dann mit schnellem Fahrzeug weit weg und außer Sicht bleiben.</p>" },
+    { id:"shops", name:"Treat Yo Self", type:"bronze", diff:2, badges:["grind"], hidden:false,
+      desc:"Gib insgesamt 100.000 $ in allen Läden aus.",
+      guide:"<p>Kleidung, Waffen, Tuning usw. zählen zusammen. Kommt meist von allein, wenn du gegen Ende Geld hast.</p>" },
+    { id:"garages", name:"Little Boxes", type:"bronze", diff:2, badges:["grind"], hidden:false,
+      desc:"Kaufe alle Garagen-Immobilien.",
+      guide:"<p>Am besten erst kaufen, wenn genug Geld da ist (nach der Story).</p>" },
+    { id:"scooter", name:"On the Spot", type:"bronze", diff:1, badges:["easy"], hidden:false,
+      desc:"Registriere 10 Fahrzeuge in der Scooter-Bros-App.",
+      guide:"<p>Über die Handy-App 10 Fahrzeuge registrieren.</p>" },
+    { id:"launder", name:"Dime on the Dollar", type:"bronze", diff:3, badges:["grind"], hidden:false,
+      desc:"Verdiene 250.000 $ durch das Waschen markierter Scheine über deine Kontakte.",
+      guide:"<p>Markierte Scheine (Marked Bills) aus Überfällen bei Kontakten waschen lassen. Ergibt sich mit Bank- und Raub-Jobs.</p>" },
+    { id:"gangs", name:"Pest Control", type:"bronze", diff:3, badges:[], hidden:false,
+      desc:"Raube von jeder Gang eine illegale Operation aus.",
+      guide:"<p>Gang-Operationen (für 100 % laut einem Guide 39 Stück) – mindestens eine pro Gang. Gute Bewaffnung und Rüstung mitnehmen.</p>" },
+    { id:"challenges", name:"One Last Thing", type:"bronze", diff:3, badges:["grind"], hidden:false,
+      desc:"Schließe 50 Herausforderungen ab.",
+      guide:"<p>Es gibt laut Guides 80 optionale Herausforderungen, für 100 % brauchst du 70.</p>" },
+
+    // ---------- BRONZE: VERSTECKTE EINZEL-TROPHÄEN ----------
+    { id:"vcia", name:"Catch Me If You Can", type:"bronze", diff:2, badges:[], hidden:true,
+      desc:"Mach einen außerplanmäßigen Abflug am VCIA.",
+      guide:"<p>Mehrere Guides: Ein großes Passagierflugzeug stehlen, das <b>an einer Fluggastbrücke</b> angedockt ist (nicht irgendwo auf dem Rollfeld). Ein Guide nennt die Gates E3 und E4 und rät, ca. 1 km wegzufliegen ⚠️.</p>" },
+    { id:"tank", name:"Challenging Tank", type:"bronze", diff:2, badges:[], hidden:true, unconfirmed:true,
+      desc:"„Kinda hot in these Rhinos.“",
+      guide:"<p>Hat mit dem Rhino-Panzer zu tun. Die genaue Bedingung ist zwischen den Guides umstritten (Militärpanzer stehlen vs. andere Variante). Cheat-Panzer zählen nicht – Cheats deaktivieren Trophäen.</p>" },
+    { id:"showroom", name:"Capital Offense", type:"bronze", diff:1, badges:["easy"], hidden:true, unconfirmed:true,
+      desc:"Brich auf klassische Art aus einem Autohaus aus.",
+      guide:"<p>Mit einem Auto durch das Schaufenster eines Autohauses brechen. Ein Guide nennt <b>Sunrise Premium Autos</b> nahe dem VCIA. Methode zum Launch noch nicht sicher bestätigt.</p>" },
+    { id:"bowling", name:"Let's Go Bowling", type:"bronze", diff:2, badges:[], hidden:true, unconfirmed:true,
+      desc:"Zieh es in der Bowlingbahn von Kolt & Associates durch.",
+      guide:"<p>Ein Guide: Alle drei Wertgegenstände in der <b>Kingpin Bowling</b> in Port Gellhorn rauben und der Polizei entkommen. Lässt du etwas zurück, kommt die Operation später wieder – nicht verpassbar.</p>" },
+    { id:"strength", name:"Personal Best", type:"bronze", diff:2, badges:["grind"], hidden:true, unconfirmed:true,
+      desc:"„Eine Partnerschaft mit Massenwirkung.“",
+      guide:"<p>Mehrere Guides: Jason <b>und</b> Lucia müssen beide die maximale Stärke erreichen.</p>" },
+    { id:"cocktail", name:"In The Beginning…", type:"bronze", diff:1, badges:["easy"], hidden:true, unconfirmed:true,
+      desc:"Genieße einen Cocktail mit Aussicht am Ocean Beach.",
+      guide:"<p>Am Ocean Beach (Vice City) einen Cocktail trinken. Einen genauen Ort nennen die Quellen nicht.</p>" },
+    { id:"actions", name:"Actions Speak Louder", type:"bronze", diff:2, badges:["grind"], hidden:true,
+      desc:"„Entscheidungen getroffen (im Guten wie im Schlechten).“",
+      guide:"<p>Laut Guides nach 500 Aktionen, die dein Kriminalprofil verändern. Kommt beim normalen Spielen.</p>" },
+    { id:"badluck", name:"Bad Luck, I Guess", type:"bronze", diff:2, badges:[], hidden:true, unconfirmed:true,
+      desc:"„Beim zweiten Mal klappt's.“",
+      guide:"<p>Ein Guide: Bezieht sich auf den Überfall auf <b>Payday Loans</b> aus dem Prolog. Nach „Credit Check“ als <b>Lucia</b> zum Laden in Little Cuba zurück, ausrauben und <b>zu Fuß</b> entkommen. Andere Guides: Auslöser zum Launch unbestätigt.</p>" },
+    { id:"ufo", name:"The Truth Is Out There", type:"bronze", diff:3, badges:[], hidden:true, unconfirmed:true,
+      desc:"Geheime Trophäe rund um eine UFO-Begegnung.",
+      guide:"<p>Ein Guide: Bei einer nächtlichen Begegnung im Kelly County von einem UFO entführt werden. Ein anderer nennt eine UFO-Route über das Starlet Motel (Port Gellhorn) bzw. das Marbelle Hotel (Vice City). Nicht sicher bestätigt.</p>" },
+    { id:"tenpin", name:"Ten Pin", type:"bronze", diff:2, badges:[], hidden:true, unconfirmed:true,
+      desc:"„Hau sie mit einem Nahkampf-Drive-by um.“",
+      guide:"<p>Ein Guide: Innerhalb von 60 Sekunden 10 Passanten vom Motorrad aus treten. Ein anderer: ein Ziel mit einem Nahkampf-Drive-by ausschalten. Auslöser umstritten.</p>" }
+  ],
+
+  missables: [
+    { trophy:"meditate", title:"Positive Mental Attitude", unconfirmed:true,
+      when:"Kapitel 1 – nach der Mission „Down to Earth“, auf dem Balkon von Jasons Haus.",
+      risk:"Wenn du Lucias Angebot ablehnst und Kapitel 1 beendest, ist laut einigen Guides die Meditation „Jasons Haus“ weg. Andere Guides (u. a. PowerPyx laut Sekundärquellen) halten sie für nachholbar oder für die Trophäe nicht nötig. Für die 100 % sind 15 von 18 Meditationen genug – die Checkliste ist also nicht gefährdet.",
+      how:"Lucias Angebot annehmen, meditieren und prüfen, dass der Zähler „1/18“ zeigt.",
+      save:"Vor dem Abschluss von Kapitel 1 einen <b>manuellen Speicherstand in einem eigenen Slot</b> anlegen und behalten, bis die Meditation gezählt wurde." },
+    { trophy:null, title:"Cheats = Trophäen gesperrt (für die Sitzung)",
+      when:"Jederzeit.",
+      risk:"Laut mehreren Guides deaktiviert ein eingegebener Cheat Trophäen <b>und</b> das Speichern für die laufende Sitzung. Nicht dauerhaft – aber eine Trophäe, die du in dieser Sitzung verdienst, zählt nicht.",
+      how:"Keine Cheats im Trophäen-Speicherstand. Falls doch: Spiel komplett schließen, neu starten und einen Speicherstand von <i>vor</i> dem Cheat laden.",
+      save:"Getrennten Speicher-Slot für Cheat-Spaß verwenden." },
+    { trophy:null, title:"Allgemein: Nichts anderes ist verpassbar",
+      when:"–",
+      risk:"Alle Story-Trophäen kommen automatisch, alle Trophäen der offenen Welt und die 100 %-Checkliste sind nach den Credits nachholbar (Konsens von PowerPyx, Raiddex u. a.).",
+      how:"Nach der Story einfach weiterspielen – das Spiel lädt dich in die offene Welt zurück.",
+      save:"Trotzdem empfohlen: vor jedem Kapitelende einen manuellen Speicherstand in einem neuen Slot (Schutz gegen Bugs/Softlocks – nach Launch gab es Patches gegen fortschrittsblockierende Fehler)." }
+  ],
+
+  roadmap: [
+    { title:"Story", sub:"ca. 60–80 Std. · Kapitel 1–5", steps:[
+      { id:"r1_1", text:"Keine Cheats im Trophäen-Speicherstand verwenden (Cheats sperren Trophäen & Speichern für die Sitzung)." },
+      { id:"r1_2", text:"Kapitel 1: Nach „Down to Earth“ Lucias Meditations-Angebot in Jasons Haus annehmen – Zähler 1/18 prüfen. Manuellen Speicher in eigenem Slot anlegen." },
+      { id:"r1_3", text:"Kapitel 1: Kentons Tauch-Aufträge beginnen (Trophäe „This Was No Boat Accident“)." },
+      { id:"r1_4", text:"Kapitel 2: Nach „Coffee Break“ Billy (Thrillbilly Mudclub) und Brets Jagd-Aufträge freischalten." },
+      { id:"r1_5", text:"Kapitel 3: Andy (5 Aufträge der Reihe nach) und Randys Wunschliste (nach „Key Cloner“) starten." },
+      { id:"r1_6", text:"Unterwegs mitnehmen: neue Fahrzeuge, WAiNK-Scans, Kokain-Flamingos, Sammelkarten, Stunts." },
+      { id:"r1_7", text:"Story beenden („You Gotta Know When to Get Off“). Danach erscheint die 100 %-Checkliste unter Fortschritt → Statistiken." }
+    ]},
+    { title:"Aufräumen", sub:"ca. 10 Std. · Nebenfiguren & Geheimes", steps:[
+      { id:"r2_1", text:"8 Strangers-&-Freaks-Stränge abschließen (Dr. Merle, Freddie, Kirk, Kyle, Alvan West, Yago, Papa Audacity, Pilot Pete)." },
+      { id:"r2_2", text:"Alle 6 Nebenfiguren-Trophäen: Andy, Kenton, Billy, Randy, Tyrone (Jason), Bret (Jason)." },
+      { id:"r2_3", text:"Alle 18 Meditationen inkl. „Ascent“ (Jason & Lucia gemeinsam)." },
+      { id:"r2_4", text:"Raub-Trophäen: Juwelier unentdeckt, Geldtransporter, 3 Läden hintereinander, 4-Sterne-Flucht, je eine Gang-Operation pro Gang." },
+      { id:"r2_5", text:"Aktivitäten: jede Aktivität einmal, Angeln gegen Cal, Arcade-Spiel, 20 verschiedene Rennen, alle Drohnenrennen." },
+      { id:"r2_6", text:"Versteckte Einzel-Trophäen: Flugzeug am VCIA, Rhino, Autohaus-Fenster, Kingpin Bowling, Cocktail am Ocean Beach, Payday Loans, Ten Pin, UFO." }
+    ]},
+    { title:"Grind", sub:"ca. 100 Std. · 100 % & Sammelobjekte", steps:[
+      { id:"r3_1", text:"Gold in allen Schießstand-Herausforderungen („The Shootist“)." },
+      { id:"r3_2", text:"5 Banktresore ausrauben, 250.000 $ waschen lassen." },
+      { id:"r3_3", text:"250 Stunts (für 100 %: 300)." },
+      { id:"r3_4", text:"50 Herausforderungen (für 100 %: 70 von 80)." },
+      { id:"r3_5", text:"100 WAiNK-Orte, 3 Kartensets (für 100 %: 15 Sets)." },
+      { id:"r3_6", text:"Karte komplett aufdecken, 100 Fahrzeuge entdecken, 10 Fahrzeuge in Scooter Bros registrieren." },
+      { id:"r3_7", text:"Geld ausgeben: 100.000 $ in Läden, alle Garagen kaufen." },
+      { id:"r3_8", text:"Jason & Lucia auf maximale Stärke; 500 Aktionen fürs Kriminalprofil." },
+      { id:"r3_9", text:"Restliche Punkte der 100 %-Checkliste abarbeiten („A Long Road“)." }
+    ]},
+    { title:"Online", sub:"entfällt", steps:[
+      { id:"r4_1", text:"Keine Online-Trophäen vorhanden – nichts zu tun. Laut Quellen startete GTA 6 ohne Online-Modus." },
+      { id:"r4_2", text:"Trophäenliste im PS5-Menü mit dieser App abgleichen → Platin „Vice Got a Price!“ 🏆" }
+    ]}
+  ],
+
+  regions: [
+    { id:"vc", name:"Vice City" },
+    { id:"keys", name:"Leonida Keys" },
+    { id:"grass", name:"Grassrivers" },
+    { id:"port", name:"Port Gellhorn" },
+    { id:"ambrosia", name:"Ambrosia" },
+    { id:"kalaga", name:"Mount Kalaga" }
+  ],
+
+  // mode "list": abhakbare Einträge mit Fundort. mode "counter": Zähler pro Region.
+  collectibles: [
+    { id:"meditation", name:"Meditationen", icon:"🧘", mode:"list", total:18, need100:15, trophyNeed:18, trophy:"Positive Mental Attitude",
+      note:"10 Orte, 18 Meditationen. Ortsbeschreibungen laut Guides – teils widersprüchlich ⚠️.",
+      items:[
+        { id:"med_house", name:"Jasons Haus (Balkon) – mit Lucia", region:null, loc:"Kapitel 1, nach „Down to Earth“. Möglicherweise verpassbar!", lm:"Lucias Angebot annehmen", unconfirmed:true },
+        { id:"med_swamp_j", name:"Swamp – Jason", region:null, loc:"Holzplattform im Buckskin Swamp, Kelly County.", lm:"Sumpfgebiet, Holzsteg" },
+        { id:"med_swamp_l", name:"Swamp – Lucia", region:null, loc:"Holzplattform im Buckskin Swamp, Kelly County.", lm:"Sumpfgebiet, Holzsteg" },
+        { id:"med_worn_j", name:"Worn Stone – Jason", region:null, loc:"Am Emerald River bei Camp Moonflower (laut anderem Guide: Emerald Springs).", lm:"Bunter Van in der Nähe", unconfirmed:true },
+        { id:"med_worn_l", name:"Worn Stone – Lucia", region:null, loc:"Am Emerald River bei Camp Moonflower (laut anderem Guide: Emerald Springs).", lm:"Bunter Van in der Nähe", unconfirmed:true },
+        { id:"med_sand_j", name:"Smooth Sand – Jason", region:null, loc:"Kleine Sandbank nördlich von Belpoint Island, Mariana County (anderer Guide: Insel nordwestlich von Capri).", lm:"Sandbank im Wasser", unconfirmed:true },
+        { id:"med_sand_l", name:"Smooth Sand – Lucia", region:null, loc:"Kleine Sandbank nördlich von Belpoint Island, Mariana County (anderer Guide: Insel nordwestlich von Capri).", lm:"Sandbank im Wasser", unconfirmed:true },
+        { id:"med_red_j", name:"Red Rocks – Jason", region:"port", loc:"Manifest Canyon, nordöstlich von Port Gellhorn.", lm:"Rote Felsen" },
+        { id:"med_red_l", name:"Red Rocks – Lucia", region:"port", loc:"Manifest Canyon, nordöstlich von Port Gellhorn.", lm:"Rote Felsen" },
+        { id:"med_sea_j", name:"Seaside – Jason", region:null, loc:"Felsiger Strandabschnitt östlich von Waning Sands, Leonard County.", lm:"Felsen am Strand" },
+        { id:"med_sea_l", name:"Seaside – Lucia", region:null, loc:"Felsiger Strandabschnitt östlich von Waning Sands, Leonard County.", lm:"Felsen am Strand" },
+        { id:"med_fall_j", name:"Waterfall – Jason", region:null, loc:"Nahe einem Wasserfall nordwestlich von Tallaloko.", lm:"Wasserfall" },
+        { id:"med_fall_l", name:"Waterfall – Lucia", region:null, loc:"Nahe einem Wasserfall nordwestlich von Tallaloko.", lm:"Wasserfall" },
+        { id:"med_cliff_j", name:"Jutting Cliff – Jason", region:"kalaga", loc:"Auf einer Klippe neben einem Turm am Mount Kalaga.", lm:"Turm auf der Klippe" },
+        { id:"med_cliff_l", name:"Jutting Cliff – Lucia", region:"kalaga", loc:"Auf einer Klippe neben einem Turm am Mount Kalaga.", lm:"Turm auf der Klippe" },
+        { id:"med_wheel_j", name:"Water Wheel – Jason", region:null, loc:"Neben einem alten Wasserrad an der Lawton Co. Paper Mill.", lm:"Papiermühle mit Wasserrad" },
+        { id:"med_wheel_l", name:"Water Wheel – Lucia", region:null, loc:"Neben einem alten Wasserrad an der Lawton Co. Paper Mill.", lm:"Papiermühle mit Wasserrad" },
+        { id:"med_ascent", name:"Ascent – Jason & Lucia gemeinsam", region:null, loc:"Erscheint erst auf der Karte, wenn beide alle 8 regulären Orte erledigt haben.", lm:"Gipfel-Spot" }
+      ]},
+    { id:"strangers", name:"Strangers & Freaks", icon:"🎭", mode:"list", total:8, need100:null, trophyNeed:8, trophy:"Strangers & Freaks",
+      note:"Die 8 Stränge, die laut den meisten Guides für die Trophäe zählen. Fundorte erscheinen als Symbol auf der Karte.",
+      items:[
+        { id:"sf_merle", name:"Dr. Merle", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte", unconfirmed:false },
+        { id:"sf_freddie", name:"Freddie", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte" },
+        { id:"sf_kirk", name:"Kirk", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte" },
+        { id:"sf_kyle", name:"Kyle", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte" },
+        { id:"sf_alvan", name:"Alvan West", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte" },
+        { id:"sf_yago", name:"Yago", region:null, loc:"Missionsstrang abschließen.", lm:"Symbol auf der Karte" },
+        { id:"sf_papa", name:"Papa Audacity", region:null, loc:"Missionsstrang abschließen. Zählt laut einem Guide evtl. nicht.", lm:"Symbol auf der Karte", unconfirmed:true },
+        { id:"sf_pete", name:"Pilot Pete", region:null, loc:"Missionsstrang abschließen. Luftabwürfe laut Guides ab Kapitel 3.", lm:"Symbol auf der Karte" }
+      ]},
+    { id:"sidechars", name:"Nebenfiguren mit eigener Trophäe", icon:"🤝", mode:"list", total:6, need100:null, trophyNeed:6, trophy:"6 Bronze-Trophäen",
+      note:"Jede Figur hat eine eigene (versteckte) Trophäe für die letzte Mission.",
+      items:[
+        { id:"sc_kenton", name:"Kenton – Tauchen", region:null, loc:"Ab Kapitel 1. Meldet sich später erneut.", lm:"„This Was No Boat Accident“" },
+        { id:"sc_billy", name:"Billy – Biker-Jobs", region:null, loc:"Nach „Coffee Break“ (Kapitel 2).", lm:"Thrillbilly Mudclub" },
+        { id:"sc_bret", name:"Bret – Jagd (nur Jason ⚠️)", region:null, loc:"Nach „Coffee Break“ (Kapitel 2). Einzigartiges Tier erlegen.", lm:"„Fair Game“" },
+        { id:"sc_andy", name:"Andy – 5 Aufträge", region:null, loc:"Meldet sich in Kapitel 3, Reihenfolge einhalten.", lm:"„Road to Rehabilitation“" },
+        { id:"sc_randy", name:"Randy – Auto-Wunschliste", region:null, loc:"Nach „Key Cloner“ (Kapitel 3). Alle Autos liefern.", lm:"„Supply & Demand“" },
+        { id:"sc_tyrone", name:"Tyrone – Drogenlabore (nur Jason ⚠️)", region:"vc", loc:"Synthetik-Labore in Vice City zerstören.", lm:"„Spin On This!“" }
+      ]},
+    { id:"ranges", name:"Schießstände", icon:"🎯", mode:"list", total:2, need100:null, trophyNeed:2, trophy:"The Shootist",
+      note:"Alle Challenges auf Gold (laut einem Guide 42). Standorte nur aus einer Quelle ⚠️.",
+      items:[
+        { id:"rg_rodgers", name:"Rodgers Ranch – alle Challenges Gold", region:"port", loc:"Port Gellhorn.", lm:"Schießstand-Symbol", unconfirmed:true },
+        { id:"rg_griffin", name:"Griffin – alle Challenges Gold", region:null, loc:"Balsero.", lm:"Schießstand-Symbol", unconfirmed:true }
+      ]},
+    { id:"flamingo", name:"Kokain-Flamingos", icon:"🦩", mode:"counter", total:125, need100:100, trophyNeed:null, note:"Zerstören. Häufigste Angabe: 125 (eine Seite listet nur 50 kartierte Orte)." },
+    { id:"wainkc", name:"WAiNK-Orte", icon:"📸", mode:"counter", total:108, need100:100, trophyNeed:100, trophy:"You WAiNKer!", note:"Je nach Guide 108 oder 112 Orte ⚠️ (Sehenswürdigkeiten, Kuriositäten, Skulpturen)." },
+    { id:"cards", name:"Sammelkarten", icon:"🃏", mode:"counter", total:480, need100:null, trophyNeed:null, trophy:"Don't Touch My Deck (3 Sets)", note:"480 Karten in 18 Sets. Trophäe: 3 komplette Sets, 100 %: 15 Sets." },
+    { id:"underwater", name:"Unterwasser-Entdeckungen", icon:"🤿", mode:"counter", total:33, need100:null, trophyNeed:null, note:"Laut einem Guide 33." },
+    { id:"mags", name:"Magazine, Bücher & Comics", icon:"📚", mode:"counter", total:34, need100:30, trophyNeed:null, note:"34 inkl. 7 Book Swaps, 30 für 100 %." },
+    { id:"hoops", name:"Basketballkörbe", icon:"🏀", mode:"counter", total:100, need100:90, trophyNeed:null, note:"90 von 100 für 100 %." },
+    { id:"stuntsc", name:"Stunts", icon:"🏍️", mode:"counter", total:397, need100:300, trophyNeed:250, trophy:"Cunning Stunts", note:"130 Sprünge, 202 Under the Bridge, 40 Messerflüge, 25 Basejumps." },
+    { id:"styles", name:"Styles", icon:"🕶️", mode:"counter", total:79, need100:70, trophyNeed:null, note:"70 von 79 für 100 %." },
+    { id:"animals", name:"Tiere studiert", icon:"🐊", mode:"counter", total:255, need100:100, trophyNeed:null, note:"100 von 255 für 100 %." }
+  ],
+
+  maps: [
+    { name:"GTABase – Interaktive Karte & Sammelobjekt-Tracker", url:"https://www.gtabase.com/gta-6/map/?feature=collectible-card" },
+    { name:"gmtreks – Interaktive Karte Leonida & Vice City", url:"https://gmtreks.com/gta6/page/01M7Q1508S369P254FNGPPNX41" },
+    { name:"gta6map.net – Liste aller Sammelobjekte", url:"https://www.gta6map.net/wiki/gta-6/collections/gta-6-collectibles-list" },
+    { name:"PowerPyx – 100 %-Checkliste", url:"https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" },
+    { name:"Push Square – Meditationsorte (WIP)", url:"https://www.pushsquare.com/guides/gta-6-meditation-locations" }
+  ],
+
+  tips: [
+    { title:"💰 Geld-Methoden (Story-Modus)", html:"<ul><li><b>Gestohlene Autos verkaufen</b> bei Moses (ab Kapitel 2) – laut Guides ca. 1.000–4.000 $ pro Wagen, nur Autos ohne Tracker.</li><li><b>Gang-Verstecke</b> ausrauben und Wertsachen verkaufen.</li><li><b>Versunkene Schätze</b> tauchen (niedrigere Auszahlung).</li><li>Mission <b>„Afternoon Delight“</b>: laut einem Guide 10.000 $ von Vicki über BuckMe am nächsten Spieltag.</li><li>Ab Kapitel 3: <b>Juwelier-Jobs</b>, <b>Randys Lieferungen</b> und <b>Pilot Petes Luftabwürfe</b> (laut einem Guide 10.000–20.000 $ pro Run).</li><li>Später: <b>Banktresore</b> und markierte Scheine waschen – zählt gleich für zwei Trophäen.</li></ul><p class='note'>Kapitelangaben weichen zwischen Guides teils ab ⚠️.</p>" },
+    { title:"🐛 Glitches & Bugs", html:"<ul><li>Es gibt Berichte über einen <b>Geld-Glitch</b> (Versteck-/„Stash“-Glitch), der laut Berichten auch nach den ersten Patches noch funktioniert ⚠️ unbestätigt – kann jederzeit gepatcht werden. Glitches auf eigenes Risiko und nur mit Backup-Speicherstand.</li><li>Zu verbuggten Trophäen gibt es (Stand Recherche) <b>keine bekannten</b> Fälle.</li><li>Trophäe kommt nicht? Spiel aktualisieren, PSN-Status prüfen, kurz offline gehen und Trophäenliste neu laden.</li><li>Patches: Launch-Update (23.11.2026) und Title Update 930.087.001 beheben fortschrittsblockierende Fehler in allen Kapiteln – Spiel aktuell halten.</li></ul>" },
+    { title:"🚫 Fehler vermeiden", html:"<ul><li><b>Meditation in Kapitel 1</b> annehmen (Lucia, Jasons Haus).</li><li><b>Mehrere Speicher-Slots</b> rotieren, vor jedem Kapitelende manuell speichern.</li><li>Tyrone (Drogenlabore) und Bret (Jagd) laut einem Guide nur mit <b>Jason</b> ⚠️.</li><li>Nicht jede Nebenmission zählt für <b>Strangers & Freaks</b> – siehe Liste unter Sammeln.</li><li>Andys 5 Aufträge in der <b>richtigen Reihenfolge</b>.</li><li>Teures (Garagen) erst kaufen, wenn das Geld locker sitzt.</li><li>Die 100 %-Checkliste erst nach der Story prüfen – vorher ist sie versteckt.</li></ul>" },
+    { title:"🎮 Cheats & Trophäen", html:"<ul><li>Laut mehreren Guides: Ein Cheat <b>deaktiviert Trophäen und Speichern</b> für die aktuelle Sitzung (Rockstar hat das für GTA 6 nicht offiziell bestätigt; bei GTA V war es genauso).</li><li>Wiederherstellen: Spiel ganz schließen, neu starten, Speicherstand von <i>vor</i> dem Cheat laden.</li><li><b>Keine</b> Trophäe benötigt Cheats. Cheat-Panzer oder unendlicher Fokus zählen nicht für Kampf-Trophäen.</li></ul>" },
+    { title:"⏱️ Effizienz-Tipps", html:"<ul><li>Während der Story schon Fahrzeuge, WAiNK-Scans und Flamingos mitnehmen – spart später Fahrzeit.</li><li>Raub-Trophäen kombinieren: Läden-Serie + 4-Sterne-Flucht mit Partner.</li><li>Meditationen erhöhen den Fokus – hilft bei „Gunslinger“ und am Schießstand.</li><li>Am Ende die Karte mit dem Hubschrauber abfliegen für „The Goodtime State“.</li></ul>" }
+  ],
+
+  sources: [
+    { name:"PowerPyx – GTA 6 Trophy Guide & Roadmap", url:"https://www.powerpyx.com/gta-6-grand-theft-auto-vi-trophy-guide-roadmap/" },
+    { name:"PowerPyx – 100% Completion Checklist", url:"https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" },
+    { name:"PowerPyx – Strangers & Freaks", url:"https://www.powerpyx.com/gta-6-all-strangers-freaks-side-missions/" },
+    { name:"Push Square – Trophy Guide & Roadmap (WIP)", url:"https://www.pushsquare.com/guides/gta-6-trophy-guide-and-roadmap" },
+    { name:"Push Square – 100% Checklist (WIP)", url:"https://www.pushsquare.com/guides/gta-6-100percent-completion-checklist" },
+    { name:"GamesRadar – Complete Trophy List", url:"https://www.gamesradar.com/games/grand-theft-auto/gta-6-trophy-achievement-list/" },
+    { name:"PC Gamer – Achievement List", url:"https://www.pcgamer.com/games/grand-theft-auto/gta-6-achievements-list/" },
+    { name:"Insider Gaming – Complete Trophy List", url:"https://insider-gaming.com/complete-gta-6-trophy-list-how-to-get-all-trophies-achievements/" },
+    { name:"AlcastHQ – Trophy List & Strangers and Freaks", url:"https://alcasthq.com/gta-6-trophy-list/" },
+    { name:"GTABase – Trophy Guide", url:"https://www.gtabase.com/articles/gta-6/gta-6-achievements-trophies-list-ps5-xbox-series" },
+    { name:"Press Start – Full Trophy List (18.11.2026)", url:"https://press-start.com.au/news/2026/11/18/gta-6-trophy-list/" },
+    { name:"Raiddex – Missables & Roadmap", url:"https://raiddex.com/en/gta-6/guides/trophies" },
+    { name:"KeenGamer – Trophy Guide & Platinum Roadmap", url:"https://www.keengamer.com/articles/guides/gta-6-trophy-guide-platinum-roadmap-all-55-trophies/" },
+    { name:"Leonipedia – Trophy List (versteckte Trophäen)", url:"https://leonipedia.com/guides/trophy-list/" },
+    { name:"theclick.gg – Trophy List", url:"https://www.theclick.gg/gta-6-trophy-list/" },
+    { name:"timesaver.gg – Trophy List & 100%", url:"https://timesaver.gg/blog/gta-6-trophy-list" },
+    { name:"Sixstash – Silber-Trophäen", url:"https://sixstash.com/g/trophies?lang=en" },
+    { name:"howtovideogame – Missable Trophies", url:"https://howtovideogame.com/gta-6-missable-trophies/" },
+    { name:"Mobalytics – Positive Mental Attitude / Meditation", url:"https://mobalytics.gg/gamebase/guides/grand-theft-auto-6-positive-mental-attitude-trophy" },
+    { name:"openleonida – Meditationsorte", url:"https://openleonida.com/guides/gta-vi-meditation-spots/" },
+    { name:"stealthygaming – Sammelobjekte", url:"https://stealthygaming.com/gta-6-collectibles/" },
+    { name:"gta6walk – Sammelobjekte", url:"https://gta6walk.com/collectibles/" },
+    { name:"gmtreks – Sammelobjekte", url:"https://gmtreks.com/gta6/page/01M7Q14Z47TMRMR101MF07KYYA" },
+    { name:"bo3.gg – Strangers & Freaks, welche zählen", url:"https://bo3.gg/games/articles/gta-6-strangers-and-freaks-all-side-mission-givers-and-which-ones-count-for-the-trophy" },
+    { name:"TrueAchievements – Cheats deaktivieren Erfolge", url:"https://www.trueachievements.com/news/gta-6-cheat-codes" },
+    { name:"Beebom – Cheats & Trophäen", url:"https://beebom.com/do-cheats-disable-trophies-in-gta-6/" },
+    { name:"Dot Esports – Geld früh verdienen", url:"https://dotesports.com/gta/guides/best-ways-to-make-money-early-in-gta-6" },
+    { name:"Shacknews – Launch-Update Patch Notes", url:"https://shacknews.com/article/151462/gta-6-launch-update-patch-notes" },
+    { name:"Gematsu – Release 19.11.2026", url:"https://www.gematsu.com/2025/11/grand-theft-auto-vi-delayed-to-november-19-2026" }
+  ],
+
+  assumptions: [
+    "Recherche am 07.12.2026, rund 3 Wochen nach Release (19.11.2026). Viele Guides sind noch „WIP“ – Angaben können sich ändern.",
+    "Die Webseiten konnten aus der Recherche-Umgebung nicht direkt geöffnet werden (Netzwerksperre). Die Daten stammen aus Suchergebnissen und Auszügen, die mehrere Quellen gegeneinander abgleichen. Was nur eine Quelle nennt oder umstritten ist, trägt „⚠️ unbestätigt“.",
+    "PSNProfiles und TrueTrophies waren nicht erreichbar – Seltenheitswerte (Rarity) sind deshalb nicht enthalten.",
+    "Trophäen-Namen bleiben englisch (so stehen sie auf der PS5). Beschreibungen sind eigene deutsche Übersetzungen, Missionsnamen bleiben englisch.",
+    "Die Schwierigkeit pro Trophäe (1–5) ist eine eigene Einschätzung anhand der Beschreibungen, keine offizielle Angabe.",
+    "Ein 'ONLINE'-Badge ist eingebaut, wird aber nicht verwendet: Laut allen Quellen gibt es keine Online-Trophäen.",
+    "Für Massen-Sammelobjekte (Flamingos, WAiNK, Karten usw.) gibt es noch keine verlässlichen Einzel-Fundortlisten pro Region. Statt erfundener Fundorte gibt es Zähler pro Region plus Links zu interaktiven Karten. Benannte Orte (Meditationen, Nebenfiguren, Schießstände) sind einzeln abhakbar.",
+    "Die Regionszuordnung der Meditationsorte ist nur dort gesetzt, wo die Quelle die Region nennt. Die Quellen nennen sonst Countys (Kelly, Mariana, Leonard), deren Zuordnung zu den 6 Regionen unklar ist.",
+    "Bei der Platin-Trophäe und allen anderen Häkchen wird nichts automatisch gesetzt – du hakst selbst ab, was die PS5 dir anzeigt."
+  ]
+};
+
+/* =====================================================================
+   APP-LOGIK
+   ===================================================================== */
+const STORE_KEY = "gta6-trophy-guide-v1";
+const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, settings:{ spoilers:false }, updated:null });
+let S = loadState();
+const UI = { view:"home", filter:"all", type:"all", q:"", open:{}, region:"all", catOpen:{} };
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(!raw) return DEFAULT_STATE();
+    return normalize(JSON.parse(raw));
+  }catch(e){ return DEFAULT_STATE(); }
+}
+function normalize(o){
+  const d = DEFAULT_STATE();
+  if(!o || typeof o !== "object") return d;
+  for(const k of ["trophies","roadmap","items","counters","revealed"]) d[k] = (o[k] && typeof o[k]==="object") ? o[k] : {};
+  d.settings = Object.assign(d.settings, (o.settings && typeof o.settings==="object") ? o.settings : {});
+  d.updated = o.updated || null;
+  return d;
+}
+function save(){
+  S.updated = new Date().toISOString();
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }catch(e){ toast("Speichern fehlgeschlagen – Speicher voll oder privat?"); }
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+const TYPE_LABEL = { platin:"Platin", gold:"Gold", silber:"Silber", bronze:"Bronze" };
+const TYPE_ORDER = { platin:0, gold:1, silber:2, bronze:3 };
+const BADGE = {
+  missable:["b-missable","Verpassbar"], story:["b-story","Story"], easy:["b-easy","Einfach"],
+  online:["b-online","Online"], grind:["b-grind","Grind"]
+};
+const UNCONF = '<span class="unconf">⚠️ unbestätigt</span>';
+
+/* ---------- Berechnungen ---------- */
+function trophyStats(){
+  const all = DATA.trophies;
+  const done = all.filter(t => S.trophies[t.id]).length;
+  const nonPlat = all.filter(t => t.type!=="platin");
+  const donePlat = nonPlat.filter(t => S.trophies[t.id]).length;
+  const byType = {};
+  for(const t of all){ byType[t.type] = byType[t.type] || {done:0,total:0}; byType[t.type].total++; if(S.trophies[t.id]) byType[t.type].done++; }
+  return { done, total: all.length, pctPlat: Math.round(donePlat / nonPlat.length * 100), donePlat, nonPlatTotal: nonPlat.length, byType };
+}
+function catProgress(c, region){
+  if(c.mode==="list"){
+    const items = c.items.filter(i => !region || region==="all" || i.region===region);
+    return { done: items.filter(i => S.items[i.id]).length, total: items.length };
+  }
+  const cc = S.counters[c.id] || {};
+  if(region && region!=="all") return { done: cc[region]||0, total:null };
+  const sum = Object.values(cc).reduce((a,b)=>a+(+b||0),0);
+  return { done: sum, total: c.total };
+}
+
+/* ---------- Render: Start ---------- */
+function renderHome(){
+  const st = trophyStats(), m = DATA.meta;
+  const typeBox = ["platin","gold","silber","bronze"].map(t => {
+    const b = st.byType[t]||{done:0,total:0};
+    return `<div class="tc"><b style="color:var(--${t==="platin"?"plat":t==="silber"?"silver":t})">${b.done}/${b.total}</b>${TYPE_LABEL[t]}</div>`;
+  }).join("");
+  const cats = DATA.collectibles.map(c => {
+    const p = catProgress(c);
+    const goal = c.trophyNeed || c.need100 || c.total;
+    const pct = Math.min(100, Math.round(p.done / goal * 100));
+    return `<div style="margin:12px 0">
+      <div class="row between" style="font-size:14px"><span>${c.icon} ${esc(c.name)}</span><span style="color:var(--muted)"><b style="color:var(--text)">${p.done}</b> / ${p.total ?? "?"}</span></div>
+      <div class="bar small teal" style="margin-top:5px"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  document.getElementById("v-home").innerHTML = `
+    <h1 class="page-title">Willkommen in Leonida</h1>
+    <p class="page-sub">Dein Weg zu Platin „Vice Got a Price!“</p>
+
+    <div class="card neon-border">
+      <div class="row between" style="align-items:flex-end">
+        <div class="big-num" id="homeCount">${st.done}<small> / ${st.total}</small></div>
+        <div style="text-align:right"><div class="pct">${st.pctPlat}%</div><div style="font-size:12px;color:var(--muted)">bis Platin</div></div>
+      </div>
+      <div class="bar" style="margin-top:12px"><i style="width:${st.pctPlat}%"></i></div>
+      <div style="font-size:13px;color:var(--muted);margin-top:6px">${st.donePlat} von ${st.nonPlatTotal} Trophäen für Platin erledigt</div>
+      <div class="type-counts">${typeBox}</div>
+    </div>
+
+    <button class="warn" data-goto="missable">
+      <div class="wt">⚠️ Verpassbare Trophäen – zuerst lesen!</div>
+      <p>1 Trophäe ist <b>möglicherweise</b> verpassbar (Kapitel 1). Außerdem: Cheats sperren Trophäen für die ganze Sitzung.</p>
+      <span class="go">Jetzt ansehen →</span>
+    </button>
+
+    <h3 class="sec">Eckdaten</h3>
+    <div class="grid2">
+      <div class="stat"><div class="k">Schwierigkeit</div><div class="v">${esc(m.difficulty)}</div><div class="n">${esc(m.difficultyNote)}</div></div>
+      <div class="stat"><div class="k">Zeit bis Platin</div><div class="v">${esc(m.time)}</div><div class="n">${esc(m.timeNote)}</div></div>
+      <div class="stat"><div class="k">Durchgänge</div><div class="v">${esc(m.playthroughs)}</div><div class="n">${esc(m.playthroughsNote)}</div></div>
+      <div class="stat"><div class="k">Online-Trophäen</div><div class="v" style="color:var(--green)">${esc(m.online)}</div><div class="n">${esc(m.onlineNote)}</div></div>
+      <div class="stat"><div class="k">Verpassbar</div><div class="v" style="color:#ff8095">${esc(m.missable)}</div><div class="n">${esc(m.missableNote)}</div></div>
+      <div class="stat"><div class="k">Versteckt</div><div class="v">${m.totals.hidden}</div><div class="n">12 Story, 6 Nebenfiguren, 10 geheim</div></div>
+    </div>
+
+    <h3 class="sec">Sammelobjekte</h3>
+    <div class="card">${cats}
+      <button class="btn sec" data-goto="collect">Zu den Sammelobjekten →</button>
+    </div>
+    <p class="note" style="text-align:center">Fortschritt wird automatisch auf diesem Gerät gespeichert.</p>`;
+}
+
+/* ---------- Render: Trophäen ---------- */
+function trophyCard(t){
+  const done = !!S.trophies[t.id];
+  const showSpoiler = !t.hidden || S.settings.spoilers || S.revealed[t.id] || done;
+  const badges = (t.badges||[]).map(b => `<span class="badge ${BADGE[b][0]}">${BADGE[b][1]}</span>`).join("");
+  const diff = "●".repeat(t.diff) + "○".repeat(5-t.diff);
+  const open = !!UI.open[t.id];
+  const nameHtml = showSpoiler ? esc(t.name) : "Versteckte Trophäe";
+  const bodyHtml = showSpoiler
+    ? `<div class="tdesc">${esc(t.desc)}</div>`
+    : `<button class="spoiler" data-reveal="${t.id}">🙈 Spoiler – tippen zum Aufdecken</button>`;
+  return `<article class="card tro t-${t.type} ${done?"done":""}" id="tro-${t.id}">
+    <div class="tro-head">
+      <button class="check ${done?"on":""}" data-trophy="${t.id}" aria-label="${esc(t.name)} abhaken" aria-pressed="${done}">✓</button>
+      <div class="tro-body">
+        <div class="tname">${nameHtml}</div>
+        ${bodyHtml}
+        <div class="trow">
+          <span class="type ${t.type}">${TYPE_LABEL[t.type]}</span>${badges}
+          ${t.hidden?'<span class="badge b-hidden">Versteckt</span>':""}
+          ${t.unconfirmed?UNCONF:""}
+          <span class="diff">Schwierigkeit <b>${diff}</b></span>
+        </div>
+      </div>
+    </div>
+    ${showSpoiler ? `<button class="toggle" data-open="${t.id}">${open?"▲ Anleitung schließen":"▼ Anleitung anzeigen"}</button>
+    <div class="guide ${open?"open":""}">${t.guide}</div>` : ""}
+  </article>`;
+}
+function filteredTrophies(){
+  let list = DATA.trophies.slice();
+  const q = UI.q.trim().toLowerCase();
+  if(q) list = list.filter(t => {
+    const vis = !t.hidden || S.settings.spoilers || S.revealed[t.id] || S.trophies[t.id];
+    const hay = vis ? (t.name+" "+t.desc+" "+t.guide.replace(/<[^>]+>/g," ")) : "versteckte trophäe";
+    return hay.toLowerCase().includes(q);
+  });
+  if(UI.type!=="all") list = list.filter(t => t.type===UI.type);
+  switch(UI.filter){
+    case "missable": list = list.filter(t => (t.badges||[]).includes("missable")); break;
+    case "open": list = list.filter(t => !S.trophies[t.id]); break;
+    case "done": list = list.filter(t => S.trophies[t.id]); break;
+    case "easy": list.sort((a,b) => a.diff-b.diff || TYPE_ORDER[b.type]-TYPE_ORDER[a.type]); break;
+  }
+  return list;
+}
+function renderTrophies(){
+  const el = document.getElementById("v-trophies");
+  if(!el.dataset.built){
+    el.innerHTML = `
+      <h1 class="page-title">Trophäen</h1>
+      <p class="page-sub">55 Trophäen · Häkchen setzen = erledigt</p>
+      <input type="search" class="search" id="tSearch" placeholder="Trophäe suchen…" autocomplete="off">
+      <div class="chips" id="tFilter">
+        ${[["all","Alle"],["missable","⚠️ Verpassbar"],["easy","Einfachste zuerst"],["open","Offen"],["done","Erledigt"]].map(([k,l])=>`<button class="chip ${UI.filter===k?"on":""}" data-filter="${k}">${l}</button>`).join("")}
+      </div>
+      <div class="chips" id="tType">
+        ${[["all","Alle Typen"],["platin","Platin"],["gold","Gold"],["silber","Silber"],["bronze","Bronze"]].map(([k,l])=>`<button class="chip teal ${UI.type===k?"on":""}" data-type="${k}">${l}</button>`).join("")}
+      </div>
+      <div class="count-line" id="tCount"></div>
+      <div id="tList"></div>`;
+    el.dataset.built = "1";
+    el.querySelector("#tSearch").addEventListener("input", e => { UI.q = e.target.value; renderTrophyList(); });
+  }
+  el.querySelectorAll("[data-filter]").forEach(b => b.classList.toggle("on", b.dataset.filter===UI.filter));
+  el.querySelectorAll("[data-type]").forEach(b => b.classList.toggle("on", b.dataset.type===UI.type));
+  renderTrophyList();
+}
+function renderTrophyList(){
+  const list = filteredTrophies();
+  document.getElementById("tCount").textContent = `${list.length} Trophäe${list.length===1?"":"n"} angezeigt`;
+  document.getElementById("tList").innerHTML = list.length ? list.map(trophyCard).join("") : `<div class="empty">Keine Trophäen gefunden.</div>`;
+}
+
+/* ---------- Render: Verpassbar ---------- */
+function renderMissable(){
+  const html = DATA.missables.map(m => {
+    const t = m.trophy ? DATA.trophies.find(x => x.id===m.trophy) : null;
+    const done = t && S.trophies[t.id];
+    return `<div class="card miss">
+      <div class="row between"><h4>${esc(m.title)}</h4>${t?`<span class="type ${t.type}">${TYPE_LABEL[t.type]}</span>`:""}</div>
+      ${m.unconfirmed?UNCONF:""}
+      <dl class="kv">
+        <dt>Wann verpasst?</dt><dd>${m.when}</dd>
+        <dt>Risiko</dt><dd>${m.risk}</dd>
+        <dt>Sicher holen</dt><dd>${m.how}</dd>
+        <dt>Speichern</dt><dd>${m.save}</dd>
+      </dl>
+      ${t?`<button class="btn ${done?"sec":"teal"}" data-trophy="${t.id}">${done?"✓ Erledigt – Häkchen entfernen":"Als erledigt abhaken"}</button>`:""}
+    </div>`;
+  }).join("");
+  document.getElementById("v-missable").innerHTML = `
+    <h1 class="page-title">Verpassbar</h1>
+    <p class="page-sub">Das musst du wissen, bevor du loslegst.</p>
+    <div class="card" style="border-color:var(--green)"><b style="color:var(--green)">Gute Nachricht:</b> Laut allen Quellen ist höchstens <b>eine</b> Trophäe gefährdet. Alles andere ist nach der Story nachholbar.</div>
+    ${html}`;
+}
+
+/* ---------- Render: Roadmap ---------- */
+function renderRoadmap(){
+  const all = DATA.roadmap.flatMap(p => p.steps);
+  const done = all.filter(s => S.roadmap[s.id]).length;
+  const html = DATA.roadmap.map((p,i) => {
+    const pd = p.steps.filter(s => S.roadmap[s.id]).length;
+    return `<div class="card phase">
+      <div class="phase-head"><div class="phase-num">${i+1}</div><div style="flex:1"><h4>${esc(p.title)}</h4><div class="sub">${esc(p.sub)}</div></div><div class="cat-count">${pd}/${p.steps.length}</div></div>
+      ${p.steps.map(s => `<div class="step ${S.roadmap[s.id]?"done":""}" data-step="${s.id}" role="button" tabindex="0">
+        <span class="check ${S.roadmap[s.id]?"on":""}" aria-hidden="true">✓</span><div class="step-text">${esc(s.text)}</div></div>`).join("")}
+    </div>`;
+  }).join("");
+  document.getElementById("v-roadmap").innerHTML = `
+    <h1 class="page-title">Roadmap</h1>
+    <p class="page-sub">Story → Aufräumen → Grind → Online</p>
+    <div class="card"><div class="row between"><span>Schritte erledigt</span><b>${done} / ${all.length}</b></div>
+    <div class="bar" style="margin-top:8px"><i style="width:${Math.round(done/all.length*100)}%"></i></div></div>
+    ${html}`;
+}
+
+/* ---------- Render: Sammelobjekte ---------- */
+function renderCollect(){
+  const R = UI.region;
+  const regionChips = [["all","Alle Regionen"], ...DATA.regions.map(r => [r.id, r.name])]
+    .map(([k,l]) => `<button class="chip teal ${R===k?"on":""}" data-region="${k}">${esc(l)}</button>`).join("");
+  const cats = DATA.collectibles.map(c => {
+    const p = catProgress(c, R);
+    const tot = catProgress(c);
+    const goals = [c.trophyNeed?`Trophäe: ${c.trophyNeed}`:null, c.need100?`100 %: ${c.need100}`:null].filter(Boolean).join(" · ");
+    let body = "";
+    if(c.mode==="list"){
+      const items = c.items.filter(i => R==="all" || i.region===R);
+      const open = UI.catOpen[c.id] !== false; // default offen
+      body = items.length ? (open ? items.map(i => {
+        const reg = i.region ? DATA.regions.find(r => r.id===i.region) : null;
+        return `<div class="item">
+          <button class="check ${S.items[i.id]?"on":""}" data-item="${i.id}" aria-label="${esc(i.name)} abhaken" aria-pressed="${!!S.items[i.id]}">✓</button>
+          <div style="flex:1"><div class="item-name">${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</div>
+          <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}</div></div>`;
+      }).join("") : "") + `<button class="collapse-btn" data-catopen="${c.id}">${open?"▲ Liste einklappen":"▼ Liste anzeigen ("+items.length+")"}</button>`
+      : `<div class="note" style="padding:8px 0">Keine Einträge mit sicherer Zuordnung zu dieser Region.</div>`;
+    } else {
+      const cc = S.counters[c.id] || {};
+      const regs = R==="all" ? DATA.regions : DATA.regions.filter(r => r.id===R);
+      body = regs.map(r => `<div class="stepper-row"><span class="rn">${esc(r.name)}</span>
+        <button class="sbtn" data-cnt="${c.id}" data-reg="${r.id}" data-d="-1" aria-label="${esc(c.name)} ${esc(r.name)} minus">−</button>
+        <input class="sval" type="number" inputmode="numeric" min="0" value="${cc[r.id]||0}" data-cntin="${c.id}" data-reg="${r.id}" aria-label="${esc(c.name)} ${esc(r.name)} Anzahl">
+        <button class="sbtn plus" data-cnt="${c.id}" data-reg="${r.id}" data-d="1" aria-label="${esc(c.name)} ${esc(r.name)} plus">+</button></div>`).join("");
+    }
+    const pct = tot.total ? Math.min(100, Math.round(tot.done / tot.total * 100)) : 0;
+    return `<div class="card" id="cat-${c.id}">
+      <div class="cat-head"><h4>${c.icon} ${esc(c.name)}</h4><span class="cat-count">${p.done}${p.total!=null?" / "+p.total:""}</span></div>
+      <div class="cat-meta">${R!=="all"?`Gesamt: ${tot.done} / ${tot.total} · `:""}${goals?goals+" · ":""}${esc(c.note||"")}</div>
+      <div class="bar small teal"><i style="width:${pct}%"></i></div>
+      ${body}
+    </div>`;
+  }).join("");
+  document.getElementById("v-collect").innerHTML = `
+    <h1 class="page-title">Sammelobjekte</h1>
+    <p class="page-sub">Nach Kategorie und Region abhaken bzw. zählen</p>
+    <div class="chips">${regionChips}</div>
+    ${cats}
+    <h3 class="sec">Interaktive Karten</h3>
+    <div class="card map-links">${DATA.maps.map(mp => `<a href="${esc(mp.url)}" target="_blank" rel="noopener">🗺️ ${esc(mp.name)} ↗</a>`).join("")}</div>`;
+}
+
+/* ---------- Render: Tipps ---------- */
+function renderTips(){
+  document.getElementById("v-tips").innerHTML = `
+    <h1 class="page-title">Tipps</h1>
+    <p class="page-sub">Geld, Glitches, Fehler & Cheats</p>
+    ${DATA.tips.map(t => `<div class="card tip"><h4>${esc(t.title)}</h4>${t.html}</div>`).join("")}`;
+}
+
+/* ---------- Render: Info ---------- */
+function renderInfo(){
+  const upd = S.updated ? new Date(S.updated).toLocaleString("de-DE") : "noch nie";
+  document.getElementById("v-info").innerHTML = `
+    <h1 class="page-title">Einstellungen & Info</h1>
+    <p class="page-sub">Zuletzt gespeichert: ${esc(upd)}</p>
+
+    <div class="card">
+      <div class="switch-row" data-setting="spoilers" role="switch" aria-checked="${!!S.settings.spoilers}" tabindex="0">
+        <div><b>Versteckte Trophäen anzeigen</b><div class="note">Zeigt Namen und Beschreibungen der 28 versteckten Trophäen (Story-Spoiler).</div></div>
+        <span class="sw ${S.settings.spoilers?"on":""}"></span>
+      </div>
+    </div>
+
+    <h3 class="sec">Fortschritt sichern</h3>
+    <div class="card">
+      <button class="btn teal" id="btnExportFile">⬇️ Als Datei exportieren</button>
+      <button class="btn sec" id="btnExportText">📋 Als Text kopieren</button>
+      <label class="btn sec" for="importFile" style="cursor:pointer">⬆️ Datei importieren</label>
+      <input type="file" id="importFile" accept=".json,application/json,text/plain" style="display:none">
+      <textarea id="ioText" placeholder="Hier Export-Text einfügen und auf „Text importieren“ tippen…"></textarea>
+      <button class="btn sec" id="btnImportText">📥 Text importieren</button>
+    </div>
+
+    <h3 class="sec">Zurücksetzen</h3>
+    <div class="card">
+      <p class="note" style="margin:0">Löscht alle Häkchen, Zähler und Einstellungen auf diesem Gerät. Tipp: vorher exportieren.</p>
+      <button class="btn danger" id="btnReset">🗑️ Fortschritt zurücksetzen</button>
+    </div>
+
+    <h3 class="sec">Annahmen & Hinweise</h3>
+    <div class="card"><ul style="margin:0;padding-left:20px">${DATA.assumptions.map(a => `<li style="margin:6px 0;font-size:14px">${esc(a)}</li>`).join("")}</ul>
+      <p class="note">Labels: <span class="badge b-missable">Verpassbar</span> <span class="badge b-story">Story</span> <span class="badge b-easy">Einfach</span> <span class="badge b-online">Online</span> <span class="badge b-grind">Grind</span> ${UNCONF}</p>
+    </div>
+
+    <h3 class="sec">Quellen (Recherche: ${esc(DATA.meta.researchDate)})</h3>
+    <div class="card"><ul class="src" style="margin:0;padding-left:20px">
+      ${DATA.sources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a><div class="d">abgerufen ${esc(DATA.meta.researchDate)}</div></li>`).join("")}
+    </ul></div>
+    <p class="note" style="text-align:center">Inoffizieller Fan-Guide. Keine Verbindung zu Rockstar Games oder Sony.</p>`;
+}
+
+/* ---------- Navigation & Events ---------- */
+const RENDER = { home:renderHome, trophies:renderTrophies, missable:renderMissable, roadmap:renderRoadmap, collect:renderCollect, tips:renderTips, info:renderInfo };
+function show(view){
+  UI.view = view;
+  document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id==="v-"+view));
+  document.querySelectorAll("nav.bottom button").forEach(b => b.classList.toggle("on", b.dataset.view===view));
+  RENDER[view]();
+  window.scrollTo(0,0);
+  try{ history.replaceState(null,"","#"+view); }catch(e){}
+}
+function refresh(){ updateHeader(); RENDER[UI.view](); }
+function updateHeader(){ const st = trophyStats(); document.getElementById("hdrCount").textContent = `${st.done}/${st.total}`; }
+
+function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0,y); }
+
+document.addEventListener("click", e => {
+  const el = e.target.closest("button, [data-step], [data-setting], a, label");
+  if(!el) return;
+  const d = el.dataset;
+  if(d.view){ show(d.view); return; }
+  if(d.goto){ show(d.goto); return; }
+  if(d.trophy){
+    S.trophies[d.trophy] = !S.trophies[d.trophy];
+    if(!S.trophies[d.trophy]) delete S.trophies[d.trophy];
+    save();
+    const t = DATA.trophies.find(x => x.id===d.trophy);
+    if(S.trophies[d.trophy]) toast(`🏆 ${S.settings.spoilers||!t.hidden||S.revealed[t.id]?t.name:"Trophäe"} erledigt!`);
+    keepScroll(refresh);
+    return;
+  }
+  if(d.open){ UI.open[d.open] = !UI.open[d.open]; keepScroll(renderTrophyList); return; }
+  if(d.reveal){ S.revealed[d.reveal] = true; save(); keepScroll(renderTrophyList); return; }
+  if(d.filter){ UI.filter = d.filter; renderTrophies(); return; }
+  if(d.type){ UI.type = d.type; renderTrophies(); return; }
+  if(d.step){ S.roadmap[d.step] = !S.roadmap[d.step]; if(!S.roadmap[d.step]) delete S.roadmap[d.step]; save(); keepScroll(renderRoadmap); return; }
+  if(d.region){ UI.region = d.region; keepScroll(renderCollect); return; }
+  if(d.item){ S.items[d.item] = !S.items[d.item]; if(!S.items[d.item]) delete S.items[d.item]; save(); keepScroll(renderCollect); return; }
+  if(d.catopen){ UI.catOpen[d.catopen] = UI.catOpen[d.catopen] === false; keepScroll(renderCollect); return; }
+  if(d.cnt){ setCounter(d.cnt, d.reg, ((S.counters[d.cnt]||{})[d.reg]||0) + (+d.d)); keepScroll(renderCollect); return; }
+  if(d.setting){ S.settings[d.setting] = !S.settings[d.setting]; save(); keepScroll(renderInfo); updateHeader(); return; }
+  switch(el.id){
+    case "btnExportFile": exportFile(); break;
+    case "btnExportText": exportText(); break;
+    case "btnImportText": importText(document.getElementById("ioText").value); break;
+    case "btnReset": resetAll(); break;
+  }
+});
+document.addEventListener("keydown", e => {
+  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-step],[data-setting]")){ e.preventDefault(); e.target.click(); }
+});
+document.addEventListener("change", e => {
+  if(e.target.dataset && e.target.dataset.cntin){ setCounter(e.target.dataset.cntin, e.target.dataset.reg, parseInt(e.target.value,10)||0); keepScroll(renderCollect); }
+  if(e.target.id==="importFile"){
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => importText(String(r.result));
+    r.readAsText(f);
+    e.target.value = "";
+  }
+});
+function setCounter(cat, reg, val){
+  const c = DATA.collectibles.find(x => x.id===cat);
+  val = Math.max(0, Math.min(c ? c.total : 9999, val|0));
+  S.counters[cat] = S.counters[cat] || {};
+  S.counters[cat][reg] = val;
+  save(); updateHeader();
+}
+
+/* ---------- Export / Import / Reset ---------- */
+function exportPayload(){ return JSON.stringify({ app:"gta6-trophy-guide", exported:new Date().toISOString(), state:S }, null, 2); }
+function exportFile(){
+  const blob = new Blob([exportPayload()], { type:"application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "gta6-trophaeen-fortschritt-" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("Datei wird heruntergeladen");
+}
+function exportText(){
+  const txt = exportPayload();
+  const ta = document.getElementById("ioText");
+  ta.value = txt;
+  const done = () => toast("In die Zwischenablage kopiert");
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done, () => { ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Text unten markieren & kopieren"); } });
+  } else { ta.select(); try{ document.execCommand("copy"); done(); }catch(e){ toast("Text unten markieren & kopieren"); } }
+}
+function importText(txt){
+  try{
+    const o = JSON.parse(txt);
+    const st = o && o.state ? o.state : o;
+    if(!st || typeof st!=="object" || !("trophies" in st)) throw new Error("format");
+    if(!confirm("Import überschreibt deinen aktuellen Fortschritt. Fortfahren?")) return;
+    S = normalize(st); save();
+    toast("Fortschritt importiert ✓");
+    refresh();
+  }catch(e){ toast("Import fehlgeschlagen – ungültiger Text/Datei"); }
+}
+function resetAll(){
+  if(!confirm("Wirklich ALLEN Fortschritt löschen?")) return;
+  if(!confirm("Sicher? Das kann nicht rückgängig gemacht werden.")) return;
+  S = DEFAULT_STATE(); save();
+  UI.open = {}; UI.catOpen = {};
+  toast("Fortschritt zurückgesetzt");
+  refresh();
+}
+
+/* ---------- Start ---------- */
+updateHeader();
+const startView = (location.hash||"").replace("#","");
+show(RENDER[startView] ? startView : "home");
+window.addEventListener("hashchange", () => { const v = (location.hash||"").replace("#",""); if(RENDER[v] && v!==UI.view) show(v); });
+</script>
+</body>
+</html>
