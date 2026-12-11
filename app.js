@@ -205,7 +205,7 @@ sheetEl.addEventListener('click', (e) => { if (e.target === sheetEl) closeSheet(
 
 // ================= Hauptansichten =================
 const state = { tab: 'today', date: dateKey(), week: mondayOf(dateKey()), weightRange: 90 };
-const TITLES = { today: 'Heute', week: 'Wochenübersicht', weight: 'Gewicht', friends: 'Freunde', more: 'Mehr' };
+const TITLES = { today: 'Heute', week: 'Wochenübersicht', weight: 'Gewicht', training: 'Training', friends: 'Freunde', more: 'Mehr' };
 
 function setTab(tab) {
   state.tab = tab;
@@ -221,7 +221,7 @@ function renderMain() {
   if (!db.profile) { document.body.classList.add('onboarding'); renderOnboarding(main); return; }
   document.body.classList.remove('onboarding');
   $('#title').textContent = TITLES[state.tab];
-  ({ today: renderToday, week: renderWeek, weight: renderWeight, friends: renderFriends, more: renderMore })[state.tab](main);
+  ({ today: renderToday, week: renderWeek, weight: renderWeight, training: renderTraining, friends: renderFriends, more: renderMore })[state.tab](main);
 }
 
 // ---------- Heute ----------
