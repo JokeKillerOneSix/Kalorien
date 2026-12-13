@@ -750,7 +750,7 @@ const DATA = {
    APP-LOGIK
    ===================================================================== */
 const STORE_KEY = "gta6-trophy-guide-v1";
-const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, pins:{}, customPins:[], imgPins:{}, imgCustomPins:[], settings:{ spoilers:false, mapBg:"schema" }, updated:null });
+const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, pins:{}, customPins:[], imgPins:{}, imgCustomPins:[], catPins:{}, catCustomPins:{}, settings:{ spoilers:false, mapBg:"schema" }, updated:null });
 let S = loadState();
 const UI = { view:"home", filter:"all", type:"all", q:"", open:{}, region:"all", catOpen:{}, collectMode:"list", mapCat:"all", focus:null, sel:null, placing:null, mv:{x:0,y:0,k:1} };
 
@@ -767,6 +767,9 @@ function normalize(o){
   for(const k of ["trophies","roadmap","items","counters","revealed","pins","imgPins"]) d[k] = (o[k] && typeof o[k]==="object" && !Array.isArray(o[k])) ? o[k] : {};
   const okPins = a => Array.isArray(a) ? a.filter(p => p && typeof p.x==="number" && typeof p.y==="number") : [];
   d.customPins = okPins(o.customPins); d.imgCustomPins = okPins(o.imgCustomPins);
+  d.catPins = {}; d.catCustomPins = {};
+  if(o.catPins && typeof o.catPins==="object") for(const k in o.catPins) if(o.catPins[k] && typeof o.catPins[k]==="object") d.catPins[k] = o.catPins[k];
+  if(o.catCustomPins && typeof o.catCustomPins==="object") for(const k in o.catCustomPins) d.catCustomPins[k] = okPins(o.catCustomPins[k]);
   d.settings = Object.assign(d.settings, (o.settings && typeof o.settings==="object") ? o.settings : {});
   d.updated = o.updated || null;
   return d;
@@ -1031,7 +1034,7 @@ function renderCollect(){
 
 /* ---------- Eigene Karte ---------- */
 // Eigenes Kartenbild (z. B. Screenshot der Spielkarte von der PS5) – lokal in IndexedDB gespeichert.
-let MAPIMG = null; // { data, w, h }
+const MAPIMGS = {}; // Schlüssel: "all" (allgemeines Bild) oder Kategorie-ID → { data, w, h }
 const IDB = {
   open(){ return new Promise((res, rej) => { const r = indexedDB.open("gta6-guide", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
   async run(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("kv", mode), rq = fn(tx.objectStore("kv")); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); },
@@ -1039,13 +1042,23 @@ const IDB = {
   set(k, v){ return this.run("readwrite", st => st.put(v, k)); },
   del(k){ return this.run("readwrite", st => st.delete(k)); }
 };
-function useImg(){ return !!MAPIMG && S.settings.mapBg==="img"; }
-function PINS(){ return useImg() ? S.imgPins : S.pins; }
-function CPINS(){ return useImg() ? S.imgCustomPins : S.customPins; }
-function setCPINS(a){ if(useImg()) S.imgCustomPins = a; else S.customPins = a; }
+function viewCat(){ if(UI.focus){ const it = itemById(UI.focus); if(it) return it.c.id; } return UI.mapCat; }
+function hasImgFor(cat){ return !!((cat!=="all" && MAPIMGS[cat]) || MAPIMGS.all); }
+function bgKey(){
+  if(S.settings.mapBg==="schema") return "schema";
+  const cat = viewCat();
+  if(cat!=="all" && MAPIMGS[cat]) return cat;
+  return MAPIMGS.all ? "all" : "schema";
+}
+function curImg(){ const k = bgKey(); return k==="schema" ? null : MAPIMGS[k]; }
+function useImg(){ return bgKey()!=="schema"; }
+function PINS(){ const k = bgKey(); if(k==="schema") return S.pins; if(k==="all") return S.imgPins; return S.catPins[k] || (S.catPins[k] = {}); }
+function CPINS(){ const k = bgKey(); if(k==="schema") return S.customPins; if(k==="all") return S.imgCustomPins; return S.catCustomPins[k] || (S.catCustomPins[k] = []); }
+function setCPINS(a){ const k = bgKey(); if(k==="schema") S.customPins = a; else if(k==="all") S.imgCustomPins = a; else S.catCustomPins[k] = a; }
 function MW(){ return 1000; }
-function MH(){ return useImg() ? Math.round(1000 * MAPIMG.h / MAPIMG.w) : 1000; }
-function loadMapImageFile(file){
+function MH(){ const I = curImg(); return I ? Math.round(1000 * I.h / I.w) : 1000; }
+function loadMapImageFile(file, key){
+  key = key || "all";
   if(!file || !/^image\//.test(file.type)){ toast("Bitte ein Bild auswählen (JPG/PNG)"); return; }
   const url = URL.createObjectURL(file), img = new Image();
   img.onload = async () => {
@@ -1055,18 +1068,21 @@ function loadMapImageFile(file){
     cv.getContext("2d").drawImage(img, 0, 0, w, h);
     URL.revokeObjectURL(url);
     const data = cv.toDataURL("image/jpeg", 0.88);
-    try{ await IDB.set("mapImage", { data, w, h }); }catch(e){ toast("Bild konnte nicht gespeichert werden"); return; }
-    MAPIMG = { data, w, h }; S.settings.mapBg = "img"; save();
-    UI.mv = {x:0,y:0,k:1}; UI.sel = null; UI.placing = null;
-    toast("🗺️ Kartenbild gespeichert"); renderCollect();
+    try{ await IDB.set("mapImage:" + key, { data, w, h }); }catch(e){ toast("Bild konnte nicht gespeichert werden"); return; }
+    MAPIMGS[key] = { data, w, h }; S.settings.mapBg = "img"; save();
+    UI.mv = {x:0,y:0,k:1}; UI.sel = UI.focus; UI.placing = null; autoPlace();
+    toast(key==="all" ? "🗺️ Allgemeines Kartenbild gespeichert" : `🗺️ Kartenbild für ${catById(key).name} gespeichert`); renderCollect();
+    if(UI.focus){ const p = pinPos(UI.focus); if(p) centerOn(p, 2.5); }
   };
   img.onerror = () => { URL.revokeObjectURL(url); toast("Bild konnte nicht gelesen werden"); };
   img.src = url;
 }
 async function removeMapImage(){
-  if(!confirm("Kartenbild entfernen? Die darauf gesetzten Pins bleiben gespeichert und erscheinen wieder, wenn du ein Bild lädst.")) return;
-  try{ await IDB.del("mapImage"); }catch(e){}
-  MAPIMG = null; S.settings.mapBg = "schema"; save(); UI.mv = {x:0,y:0,k:1}; UI.sel = null; renderCollect();
+  const key = bgKey(); if(key==="schema") return;
+  if(!confirm("Dieses Kartenbild entfernen? Die darauf gesetzten Pins bleiben gespeichert und erscheinen wieder, wenn du ein Bild für dieselbe Karte lädst.")) return;
+  try{ await IDB.del("mapImage:" + key); if(key==="all") await IDB.del("mapImage"); }catch(e){}
+  delete MAPIMGS[key]; if(!Object.keys(MAPIMGS).length) S.settings.mapBg = "schema";
+  save(); UI.mv = {x:0,y:0,k:1}; UI.sel = UI.focus; renderCollect();
 }
 const MAP_REGIONS = [
   { id:"port", name:"Port Gellhorn", color:"#ff8a3d", pts:"60,150 420,112 432,300 300,334 180,302 60,262", lx:225, ly:270 },
@@ -1076,7 +1092,7 @@ const MAP_REGIONS = [
   { id:"vc", name:"Vice City", color:"#ff2e88", pts:"742,522 822,562 842,762 722,802 724,702", lx:784, ly:720 }
 ];
 const KEYS = [[690,852,38,14,-18],[622,882,34,12,-14],[556,904,30,11,-10],[490,918,27,10,-6],[428,928,24,9,-3]];
-function pinPos(id){ return useImg() ? (S.imgPins[id] || null) : (PINS()[id] || DATA.approxPins[id] || null); }
+function pinPos(id){ return useImg() ? (PINS()[id] || null) : (PINS()[id] || DATA.approxPins[id] || null); }
 function catById(id){ return DATA.collectibles.find(c => c.id===id); }
 function itemById(id){ for(const c of DATA.collectibles) if(c.items){ const i = c.items.find(x => x.id===id); if(i) return { c, i }; } return null; }
 function allPins(){
@@ -1094,11 +1110,11 @@ function segHtml(){
 }
 function mapSvg(){
   if(useImg()){
-    const H = MH();
-    return `<svg id="lmap" viewBox="0 0 1000 ${H}" style="aspect-ratio:${MAPIMG.w}/${MAPIMG.h}" role="img" aria-label="Deine Karte">
+    const H = MH(), I = curImg();
+    return `<svg id="lmap" viewBox="0 0 1000 ${H}" style="aspect-ratio:${I.w}/${I.h};width:min(100%, calc(70vh * ${I.w} / ${I.h}));margin:0 auto" role="img" aria-label="Deine Karte">
       <defs><style>.pl{font:800 22px -apple-system,Segoe UI,Arial,sans-serif;paint-order:stroke;stroke:#050b18;stroke-width:5px;fill:#fff}</style></defs>
       <rect width="1000" height="${H}" fill="#050b18"/>
-      <g id="lmapG"><image href="${MAPIMG.data}" x="0" y="0" width="1000" height="${H}" preserveAspectRatio="none"/><g id="lmapPins"></g></g>
+      <g id="lmapG"><image href="${I.data}" x="0" y="0" width="1000" height="${H}" preserveAspectRatio="none"/><g id="lmapPins"></g></g>
     </svg>`;
   }
   const water = Array.from({length:21},(_,i)=>`<path d="M${i*50} 0V1000M0 ${i*50}H1000" stroke="rgba(92,242,255,.06)" stroke-width="1"/>`).join("");
@@ -1251,15 +1267,7 @@ function renderMapView(){
       <div class="map-zoom"><button data-zoom="1.5" aria-label="Hineinzoomen">+</button><button data-zoom="0.67" aria-label="Herauszoomen">−</button><button data-zoom="reset" aria-label="Ansicht zurücksetzen" style="font-size:16px">⟲</button></div>
       <div class="map-hint">${useImg()?"Dein Kartenbild":"Schematisch · nicht maßstabsgetreu"}</div>
     </div>
-    <div class="card" style="margin-top:12px">
-      <b>Kartenhintergrund</b>
-      ${MAPIMG ? `<div class="seg" style="margin:8px 0 0"><button data-mapbg="img" class="${useImg()?"on":""}">🖼️ Kartenbild</button><button data-mapbg="schema" class="${!useImg()?"on":""}">✏️ Skizze</button></div>`
-        : `<p class="note" style="margin:6px 0 0">Lade die <b>echte GTA-6-Karte</b> als Bild – am besten einen Screenshot der Pausenmenü-Karte von deiner PS5 (PS-App → Spielaufnahmen). Das Bild bleibt nur auf deinem Gerät und funktioniert offline.</p>`}
-      <label class="btn ${MAPIMG?"sec":"teal"}" for="mapImgFile" style="cursor:pointer">🖼️ ${MAPIMG?"Anderes Kartenbild laden":"Kartenbild laden"}</label>
-      <input type="file" id="mapImgFile" accept="image/*" style="display:none">
-      ${MAPIMG?`<button class="btn danger" data-delmapimg="1">🗑️ Kartenbild entfernen</button>`:""}
-      <p class="note" style="margin:8px 0 0">Pins auf dem Kartenbild und auf der Skizze werden getrennt gespeichert. Das Bild selbst ist nicht im Export enthalten (zu groß) – nach einem Import einfach erneut laden.</p>
-    </div>
+    ${bgCardHtml()}
     <div class="legend"><span><i style="background:#0b0614;border:2px solid var(--pink)"></i>offen</span><span><i style="background:#19e3d0"></i>erledigt</span><span><i style="border:2px dashed var(--muted)"></i>≈ ungefähr</span><span>${placed.length} Pins sichtbar</span></div>
     <div class="card pin-panel" id="pinPanel" style="margin-top:12px"></div>
     ${UI.focus?"":`<button class="btn" data-addcustom="1">➕ Eigene Markierung setzen${UI.mapCat!=="all"?" ("+esc(catById(UI.mapCat).name)+")":""}</button>
@@ -1271,9 +1279,26 @@ function renderMapView(){
   if(pl) svg.classList.add("placing");
   applyMapTransform(); drawPins(); renderPinPanel(); bindMap();
 }
+// Im Fokus: hat der Eintrag auf der aktuellen Karte noch keinen Pin, direkt in den Setzen-Modus.
+function autoPlace(){ if(UI.focus && !pinPos(UI.focus)) UI.placing = { type:"item", id:UI.focus }; }
+function bgCardHtml(){
+  const cat = viewCat(), k = bgKey(), c = cat!=="all" ? catById(cat) : null;
+  const active = k==="schema" ? "✏️ Skizze" : k==="all" ? "🖼️ Allgemeines Kartenbild" : `🖼️ Kartenbild für ${catById(k).name}`;
+  return `<div class="card" style="margin-top:12px">
+    <b>Kartenhintergrund</b> <span class="note">· aktiv: ${esc(active)}</span>
+    ${hasImgFor(cat) ? `<div class="seg" style="margin:8px 0 0"><button data-mapbg="img" class="${useImg()?"on":""}">🖼️ Kartenbild</button><button data-mapbg="schema" class="${!useImg()?"on":""}">✏️ Skizze</button></div>`
+      : `<p class="note" style="margin:6px 0 0">Lade die <b>echte Karte</b> als Bild, z. B. einen Screenshot der GTABase-Karte oder der Spielkarte. Das Bild bleibt nur auf deinem Gerät und funktioniert offline.</p>`}
+    ${c ? `<label class="btn ${MAPIMGS[cat]?"sec":"teal"}" for="mapImgCat" style="cursor:pointer">${c.icon} ${MAPIMGS[cat]?"Bild für "+esc(c.name)+" ersetzen":"Bild nur für "+esc(c.name)+" laden"}</label>
+      <input type="file" id="mapImgCat" data-imgkey="${cat}" accept="image/*" style="display:none">` : ""}
+    <label class="btn sec" for="mapImgAll" style="cursor:pointer">🖼️ ${MAPIMGS.all?"Allgemeines Kartenbild ersetzen":"Allgemeines Kartenbild laden"}</label>
+    <input type="file" id="mapImgAll" data-imgkey="all" accept="image/*" style="display:none">
+    ${useImg()?`<button class="btn danger" data-delmapimg="1">🗑️ Aktives Kartenbild entfernen</button>`:""}
+    <p class="note" style="margin:8px 0 0">Tipp: Ein Screenshot pro Kategorie (z. B. GTABase-Karte nur mit Meditationsorten) zeigt dir die Orte direkt im Bild. Ein Kategorie-Bild hat Vorrang vor dem allgemeinen Bild. Jedes Bild hat eigene Pins. Bilder sind nicht im Export enthalten (zu groß).</p>
+  </div>`;
+}
 function showItemOnMap(id){
   const it = itemById(id); if(!it) return;
-  UI.collectMode = "map"; UI.mapCat = it.c.id; UI.sel = id; UI.focus = id;
+  UI.collectMode = "map"; UI.mapCat = it.c.id; UI.sel = id; UI.focus = id; UI.mv = {x:0,y:0,k:1};
   const pos = pinPos(id);
   UI.placing = pos ? null : { type:"item", id };
   renderMapView();
@@ -1379,10 +1404,10 @@ document.addEventListener("click", e => {
   if(d.cmode){ UI.collectMode = d.cmode; UI.placing = null; UI.focus = null; renderCollect(); window.scrollTo(0,0); return; }
   if(d.mapcat){ UI.collectMode = "map"; UI.mapCat = d.mapcat; UI.focus = null; UI.sel = null; UI.placing = null; UI.mv = {x:0,y:0,k:1}; renderCollect(); window.scrollTo(0,0); return; }
   if(d.showitem){ showItemOnMap(d.showitem); return; }
-  if(d.mapbg){ S.settings.mapBg = d.mapbg; save(); UI.mv = {x:0,y:0,k:1}; UI.sel = UI.focus; UI.placing = null; keepScroll(renderMapView); if(UI.focus){ const p = pinPos(UI.focus); if(p) centerOn(p, 2.5); } return; }
+  if(d.mapbg){ S.settings.mapBg = d.mapbg; save(); UI.mv = {x:0,y:0,k:1}; UI.sel = UI.focus; UI.placing = null; autoPlace(); keepScroll(renderMapView); if(UI.focus){ const p = pinPos(UI.focus); if(p) centerOn(p, 2.5); } return; }
   if(d.delmapimg){ removeMapImage(); return; }
-  if(d.unfocus){ UI.focus = null; UI.placing = null; keepScroll(renderMapView); return; }
-  if(d.mapfilter){ UI.mapCat = d.mapfilter; UI.sel = null; UI.placing = null; keepScroll(renderMapView); return; }
+  if(d.unfocus){ UI.focus = null; UI.placing = null; UI.mv = {x:0,y:0,k:1}; keepScroll(renderMapView); return; }
+  if(d.mapfilter){ UI.mapCat = d.mapfilter; UI.sel = null; UI.placing = null; UI.mv = {x:0,y:0,k:1}; keepScroll(renderMapView); return; }
   if(d.zoom){ if(d.zoom==="reset"){ UI.mv = {x:0,y:0,k:1}; applyMapTransform(); drawPins(); } else zoomAt(MW()/2, MH()/2, +d.zoom); return; }
   if(d.placeitem){ UI.placing = { type:"item", id:d.placeitem }; UI.sel = d.placeitem; if(UI.mapCat!=="all" && itemById(d.placeitem).c.id!==UI.mapCat) UI.mapCat = itemById(d.placeitem).c.id; renderMapView(); window.scrollTo(0,0); return; }
   if(d.cancelplace){ UI.placing = null; keepScroll(renderMapView); return; }
@@ -1409,7 +1434,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("change", e => {
   if(e.target.dataset && e.target.dataset.cntin){ setCounter(e.target.dataset.cntin, e.target.dataset.reg, parseInt(e.target.value,10)||0); keepScroll(renderCollect); }
-  if(e.target.id==="mapImgFile"){ loadMapImageFile(e.target.files[0]); e.target.value = ""; return; }
+  if(e.target.dataset && e.target.dataset.imgkey){ loadMapImageFile(e.target.files[0], e.target.dataset.imgkey); e.target.value = ""; return; }
   if(e.target.id==="importFile"){
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
@@ -1468,7 +1493,13 @@ function resetAll(){
 
 /* ---------- Start ---------- */
 updateHeader();
-IDB.get("mapImage").then(v => { if(v && v.data){ MAPIMG = v; if(UI.view==="collect") renderCollect(); } }).catch(() => {});
+(async () => {
+  try{
+    const legacy = await IDB.get("mapImage"); if(legacy && legacy.data) MAPIMGS.all = legacy;
+    for(const k of ["all", ...DATA.collectibles.map(c => c.id)]){ const v = await IDB.get("mapImage:" + k); if(v && v.data) MAPIMGS[k] = v; }
+    if(Object.keys(MAPIMGS).length && UI.view==="collect") renderCollect();
+  }catch(e){}
+})();
 const startView = (location.hash||"").replace("#","");
 show(RENDER[startView] ? startView : "home");
 window.addEventListener("hashchange", () => { const v = (location.hash||"").replace("#",""); if(RENDER[v] && v!==UI.view) show(v); });
