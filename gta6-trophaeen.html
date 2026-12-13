@@ -211,6 +211,25 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--te
 .mapbtn:active{transform:scale(.96)}
 .mapbtn.alt{border-color:var(--line);background:transparent;color:var(--muted)}
 .map-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#140a24;border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-weight:800;cursor:pointer}
+.seg button.on{background:linear-gradient(135deg,var(--pink),var(--orange));color:#1a0612}
+.map-wrap{position:relative;max-width:600px;margin:0 auto;border-radius:16px;overflow:hidden;border:1px solid rgba(25,227,208,.45);box-shadow:0 0 24px rgba(25,227,208,.15);background:#071526}
+#lmap{display:block;width:100%;aspect-ratio:1/1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#lmap.placing{cursor:crosshair}
+.map-zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.map-zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:rgba(11,6,20,.85);font-size:20px;font-weight:900;cursor:pointer}
+.map-hint{position:absolute;right:8px;bottom:8px;font-size:11px;color:var(--muted);background:rgba(11,6,20,.75);padding:3px 8px;border-radius:8px;pointer-events:none}
+.place-banner{display:flex;align-items:center;gap:10px;justify-content:space-between;background:linear-gradient(135deg,rgba(25,227,208,.2),rgba(92,242,255,.1));
+  border:2px solid var(--teal);border-radius:14px;padding:10px 12px;margin-bottom:10px;font-weight:700;font-size:14px}
+.place-banner button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:#1d1132;cursor:pointer;font-weight:700}
+.pin-panel h4{margin:0 0 4px;font-size:17px}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn-row .btn{flex:1 1 140px;margin-top:0;min-height:46px;font-size:14px}
+.unplaced{display:flex;flex-wrap:wrap;gap:8px}
+.unplaced button{min-height:40px;padding:6px 12px;border-radius:10px;border:1px dashed var(--line);background:rgba(0,0,0,.25);color:var(--text);font-size:13px;cursor:pointer;text-align:left}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 .reg-tag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#1a0612;background:var(--teal);padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:middle}
 .stepper-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(58,37,88,.6)}
 .stepper-row .rn{flex:1;font-size:14.5px}
@@ -633,6 +652,17 @@ const DATA = {
     { id:"animals", name:"Tiere studiert", icon:"🐊", mode:"counter", total:255, need100:100, trophyNeed:null, note:"100 von 255 für 100 %." }
   ],
 
+  // Eigene, schematische Karte (Koordinaten 0–1000). Ungefähre Startpositionen NUR dort,
+  // wo die Ortsbeschreibung eine Region nennt – alle anderen Pins setzt du selbst in der App.
+  approxPins: {
+    med_red_j:{x:362,y:165}, med_red_l:{x:386,y:178},
+    med_cliff_j:{x:580,y:170}, med_cliff_l:{x:604,y:182},
+    rg_rodgers:{x:220,y:228},
+    sc_tyrone:{x:782,y:650}
+  },
+  pinColors: { meditation:"#a35cff", strangers:"#ff2e88", sidechars:"#ff8a3d", ranges:"#ffd23f", flamingo:"#ff6fb5",
+    wainkc:"#5cf2ff", cards:"#3dffa8", underwater:"#2f8cff", mags:"#f7eefe", hoops:"#ff9f43", stuntsc:"#ff3b5c", styles:"#c9a2ff", animals:"#7bd88f" },
+
   // Interaktive Karte pro Kategorie (öffnet sich beim Tippen auf einen Eintrag).
   // Einzelne Punkte lassen sich nicht direkt verlinken – die Karte öffnet mit dem passenden Filter.
   catMaps: {
@@ -708,7 +738,8 @@ const DATA = {
     "Die Schwierigkeit pro Trophäe (1–5) ist eine eigene Einschätzung anhand der Beschreibungen, keine offizielle Angabe.",
     "Ein 'ONLINE'-Badge ist eingebaut, wird aber nicht verwendet: Laut allen Quellen gibt es keine Online-Trophäen.",
     "Für Massen-Sammelobjekte (Flamingos, WAiNK, Karten usw.) gibt es noch keine verlässlichen Einzel-Fundortlisten pro Region. Statt erfundener Fundorte gibt es Zähler pro Region plus Links zu interaktiven Karten. Benannte Orte (Meditationen, Nebenfiguren, Schießstände) sind einzeln abhakbar.",
-    "„Auf Karte zeigen“ öffnet eine externe interaktive Fan-Karte (GTABase, Leonida Hub, game-checklists) mit dem passenden Filter, sofern es einen gibt. Einzelne Punkte lassen sich dort nicht direkt anspringen, weil keine Koordinaten vorliegen. Der Ortsname wird eingeblendet, damit du ihn auf der Karte findest. Die Karten brauchen Internet.",
+    "Die eigene Karte unter Sammeln ist eine selbst gezeichnete, schematische Skizze der 6 Regionen (nicht maßstabsgetreu, keine offizielle Rockstar-Karte). Ungefähre Pins (gestrichelt, ≈) gibt es nur für Orte, deren Beschreibung eine Region nennt. Alle genauen Pins setzt du selbst – so wird nichts erfunden.",
+    "„Externe Karte“ öffnet eine interaktive Fan-Karte (GTABase, Leonida Hub, game-checklists) mit dem passenden Filter, sofern es einen gibt. Einzelne Punkte lassen sich dort nicht direkt anspringen, weil keine Koordinaten vorliegen. Der Ortsname wird eingeblendet, damit du ihn auf der Karte findest. Die Karten brauchen Internet.",
     "Die Regionszuordnung der Meditationsorte ist nur dort gesetzt, wo die Quelle die Region nennt. Die Quellen nennen sonst Countys (Kelly, Mariana, Leonard), deren Zuordnung zu den 6 Regionen unklar ist.",
     "Bei der Platin-Trophäe und allen anderen Häkchen wird nichts automatisch gesetzt – du hakst selbst ab, was die PS5 dir anzeigt."
   ]
@@ -718,9 +749,9 @@ const DATA = {
    APP-LOGIK
    ===================================================================== */
 const STORE_KEY = "gta6-trophy-guide-v1";
-const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, settings:{ spoilers:false }, updated:null });
+const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, pins:{}, customPins:[], settings:{ spoilers:false }, updated:null });
 let S = loadState();
-const UI = { view:"home", filter:"all", type:"all", q:"", open:{}, region:"all", catOpen:{} };
+const UI = { view:"home", filter:"all", type:"all", q:"", open:{}, region:"all", catOpen:{}, collectMode:"list", mapCat:"all", sel:null, placing:null, mv:{x:0,y:0,k:1} };
 
 function loadState(){
   try{
@@ -732,7 +763,8 @@ function loadState(){
 function normalize(o){
   const d = DEFAULT_STATE();
   if(!o || typeof o !== "object") return d;
-  for(const k of ["trophies","roadmap","items","counters","revealed"]) d[k] = (o[k] && typeof o[k]==="object") ? o[k] : {};
+  for(const k of ["trophies","roadmap","items","counters","revealed","pins"]) d[k] = (o[k] && typeof o[k]==="object" && !Array.isArray(o[k])) ? o[k] : {};
+  d.customPins = Array.isArray(o.customPins) ? o.customPins.filter(p => p && typeof p.x==="number" && typeof p.y==="number") : [];
   d.settings = Object.assign(d.settings, (o.settings && typeof o.settings==="object") ? o.settings : {});
   d.updated = o.updated || null;
   return d;
@@ -944,6 +976,7 @@ function renderRoadmap(){
 
 /* ---------- Render: Sammelobjekte ---------- */
 function renderCollect(){
+  if(UI.collectMode==="map") return renderMapView();
   const R = UI.region;
   const regionChips = [["all","Alle Regionen"], ...DATA.regions.map(r => [r.id, r.name])]
     .map(([k,l]) => `<button class="chip teal ${R===k?"on":""}" data-region="${k}">${esc(l)}</button>`).join("");
@@ -959,9 +992,9 @@ function renderCollect(){
         const reg = i.region ? DATA.regions.find(r => r.id===i.region) : null;
         return `<div class="item">
           <button class="check ${S.items[i.id]?"on":""}" data-item="${i.id}" aria-label="${esc(i.name)} abhaken" aria-pressed="${!!S.items[i.id]}">✓</button>
-          <div class="item-info" data-showmap="${c.id}" data-spot="${esc(i.name)}" role="button" tabindex="0" aria-label="${esc(i.name)} auf der Karte zeigen"><div class="item-name">${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</div>
+          <div class="item-info" data-showitem="${i.id}" role="button" tabindex="0" aria-label="${esc(i.name)} auf der Karte zeigen"><div class="item-name">${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</div>
           <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}
-          <span class="mapbtn">🗺️ Auf Karte zeigen</span></div></div>`;
+          <span class="mapbtn">🗺️ ${pinPos(i.id)?"Auf Karte zeigen":"Pin auf Karte setzen"}</span></div></div>`;
       }).join("") : "") + `<button class="collapse-btn" data-catopen="${c.id}">${open?"▲ Liste einklappen":"▼ Liste anzeigen ("+items.length+")"}</button>`
       : `<div class="note" style="padding:8px 0">Keine Einträge mit sicherer Zuordnung zu dieser Region.</div>`;
     } else {
@@ -977,8 +1010,8 @@ function renderCollect(){
       <div class="cat-head"><h4>${c.icon} ${esc(c.name)}</h4><span class="cat-count">${p.done}${p.total!=null?" / "+p.total:""}</span></div>
       <div class="cat-meta">${R!=="all"?`Gesamt: ${tot.done} / ${tot.total} · `:""}${goals?goals+" · ":""}${esc(c.note||"")}</div>
       <div class="map-row">
-        <button class="mapbtn" data-showmap="${c.id}">🗺️ Karte: ${esc(catMap(c.id).name)}</button>
-        ${catMap(c.id).alt?`<button class="mapbtn alt" data-showmap="${c.id}" data-alt="1">Alternative: ${esc(catMap(c.id).alt.name)}</button>`:""}
+        <button class="mapbtn" data-mapcat="${c.id}">🗺️ Auf eigener Karte</button>
+        <button class="mapbtn alt" data-showmap="${c.id}">🌐 Extern: ${esc(catMap(c.id).name)}</button>
       </div>
       <div class="bar small teal"><i style="width:${pct}%"></i></div>
       ${body}
@@ -987,10 +1020,207 @@ function renderCollect(){
   document.getElementById("v-collect").innerHTML = `
     <h1 class="page-title">Sammelobjekte</h1>
     <p class="page-sub">Nach Kategorie und Region abhaken bzw. zählen</p>
+    ${segHtml()}
     <div class="chips">${regionChips}</div>
     ${cats}
     <h3 class="sec">Interaktive Karten</h3>
     <div class="card map-links">${DATA.maps.map(mp => `<a href="${esc(mp.url)}" target="_blank" rel="noopener">🗺️ ${esc(mp.name)} ↗</a>`).join("")}</div>`;
+}
+
+/* ---------- Eigene Karte ---------- */
+const MAP_REGIONS = [
+  { id:"port", name:"Port Gellhorn", color:"#ff8a3d", pts:"60,150 420,112 432,300 300,334 180,302 60,262", lx:225, ly:270 },
+  { id:"kalaga", name:"Mount Kalaga", color:"#a35cff", pts:"420,112 705,92 722,300 560,334 432,300", lx:570, ly:250 },
+  { id:"ambrosia", name:"Ambrosia", color:"#ffd23f", pts:"432,300 560,334 722,300 742,522 520,542 452,452", lx:595, ly:430 },
+  { id:"grass", name:"Grassrivers", color:"#3dffa8", pts:"452,452 520,542 742,522 724,702 562,762 472,622", lx:600, ly:640 },
+  { id:"vc", name:"Vice City", color:"#ff2e88", pts:"742,522 822,562 842,762 722,802 724,702", lx:784, ly:720 }
+];
+const KEYS = [[690,852,38,14,-18],[622,882,34,12,-14],[556,904,30,11,-10],[490,918,27,10,-6],[428,928,24,9,-3]];
+function pinPos(id){ return S.pins[id] || DATA.approxPins[id] || null; }
+function catById(id){ return DATA.collectibles.find(c => c.id===id); }
+function itemById(id){ for(const c of DATA.collectibles) if(c.items){ const i = c.items.find(x => x.id===id); if(i) return { c, i }; } return null; }
+function allPins(){
+  const out = [];
+  for(const c of DATA.collectibles) if(c.mode==="list") for(const i of c.items){
+    const pos = pinPos(i.id);
+    out.push({ key:i.id, kind:"item", cat:c.id, label:i.name, pos, approx: !S.pins[i.id] && !!pos, done: !!S.items[i.id] });
+  }
+  for(const p of S.customPins) out.push({ key:p.id, kind:"custom", cat:p.cat, label:p.label, pos:{x:p.x,y:p.y}, approx:false, done:!!p.done });
+  return out.filter(p => UI.mapCat==="all" || p.cat===UI.mapCat);
+}
+function segHtml(){
+  return `<div class="seg"><button data-cmode="list" class="${UI.collectMode==="list"?"on":""}">📋 Liste</button><button data-cmode="map" class="${UI.collectMode==="map"?"on":""}">🗺️ Eigene Karte</button></div>`;
+}
+function mapSvg(){
+  const water = Array.from({length:21},(_,i)=>`<path d="M${i*50} 0V1000M0 ${i*50}H1000" stroke="rgba(92,242,255,.06)" stroke-width="1"/>`).join("");
+  const regs = MAP_REGIONS.map(r => `<polygon points="${r.pts}" fill="${r.color}" fill-opacity=".14" stroke="${r.color}" stroke-opacity=".9" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/>`).join("");
+  const keys = KEYS.map(([x,y,rx,ry,rot]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#19e3d0" fill-opacity=".16" stroke="#19e3d0" stroke-width="3" filter="url(#glow)"/>`).join("");
+  const labels = MAP_REGIONS.map(r => `<text x="${r.lx}" y="${r.ly}" class="rl" fill="${r.color}">${esc(r.name)}</text>`).join("")
+    + `<text x="560" y="962" class="rl" fill="#19e3d0">Leonida Keys</text>`;
+  return `<svg id="lmap" viewBox="0 0 1000 1000" role="img" aria-label="Schematische Karte von Leonida">
+    <defs>
+      <radialGradient id="sea" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#0d2440"/><stop offset="1" stop-color="#050b18"/></radialGradient>
+      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      <style>.rl{font:italic 900 30px -apple-system,Segoe UI,Arial,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#050b18;stroke-width:6px;letter-spacing:-.5px}
+        .pl{font:800 22px -apple-system,Segoe UI,Arial,sans-serif;paint-order:stroke;stroke:#050b18;stroke-width:5px;fill:#fff}</style>
+    </defs>
+    <rect width="1000" height="1000" fill="url(#sea)"/>
+    <g id="lmapG">
+      ${water}${regs}${keys}${labels}
+      <g transform="translate(62 70)"><circle r="34" fill="rgba(11,6,20,.7)" stroke="#ff2e88" stroke-width="2"/><path d="M0 -24 L9 6 L0 0 L-9 6Z" fill="#ff2e88"/><text y="24" text-anchor="middle" fill="#fff" font-size="16" font-weight="900">N</text></g>
+      <g id="lmapPins"></g>
+    </g>
+  </svg>`;
+}
+function drawPins(){
+  const g = document.getElementById("lmapPins"); if(!g) return;
+  const k = UI.mv.k, r = 15 / Math.sqrt(k) , pins = allPins().filter(p => p.pos);
+  pins.sort((a,b) => (a.key===UI.sel) - (b.key===UI.sel));
+  g.innerHTML = pins.map(p => {
+    const col = DATA.pinColors[p.cat] || "#ff2e88", sel = p.key===UI.sel, rr = sel ? r*1.35 : r;
+    const ic = (catById(p.cat)||{}).icon || "📍";
+    return `<g data-pin="${esc(p.key)}" transform="translate(${p.pos.x} ${p.pos.y})" style="cursor:pointer">
+      ${sel?`<circle r="${rr*2}" fill="none" stroke="${col}" stroke-width="${3/k}"><animate attributeName="r" values="${rr*1.3};${rr*2.6};${rr*1.3}" dur="1.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="1;0;1" dur="1.6s" repeatCount="indefinite"/></circle>`:""}
+      <circle r="${rr}" fill="${p.done?"#19e3d0":"#0b0614"}" stroke="${col}" stroke-width="${(p.approx?3:4)/Math.sqrt(k)}" ${p.approx?`stroke-dasharray="${5/Math.sqrt(k)} ${4/Math.sqrt(k)}"`:""}/>
+      <text text-anchor="middle" dominant-baseline="central" font-size="${rr*1.05}">${p.done?"✓":ic}</text>
+      ${sel?`<text class="pl" x="${rr+6/k}" y="${-rr}" font-size="${22/k}" style="stroke-width:${5/k}px">${esc(p.label)}${p.approx?" (≈)":""}</text>`:""}
+    </g>`;
+  }).join("");
+}
+function applyMapTransform(){
+  const g = document.getElementById("lmapG"); if(!g) return;
+  const v = UI.mv, max = 0, min = 1000 - 1000*v.k;
+  v.x = Math.min(max, Math.max(min, v.x)); v.y = Math.min(max, Math.max(min, v.y));
+  g.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.k})`);
+}
+function zoomAt(sx, sy, f){
+  const v = UI.mv, nk = Math.min(8, Math.max(1, v.k*f));
+  v.x = sx - (sx - v.x) * nk / v.k; v.y = sy - (sy - v.y) * nk / v.k; v.k = nk;
+  applyMapTransform(); drawPins();
+}
+function centerOn(pos, k){
+  const v = UI.mv; v.k = Math.max(v.k, k||2.5);
+  v.x = 500 - pos.x*v.k; v.y = 500 - pos.y*v.k; applyMapTransform(); drawPins();
+}
+function svgPoint(svg, cx, cy){ const r = svg.getBoundingClientRect(); return { x:(cx-r.left)*1000/r.width, y:(cy-r.top)*1000/r.height }; }
+function bindMap(){
+  const svg = document.getElementById("lmap"); if(!svg) return;
+  const pts = new Map(); let drag = null, pinch = null;
+  svg.addEventListener("pointerdown", e => {
+    try{ svg.setPointerCapture(e.pointerId); }catch(_){}
+    pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if(pts.size===1){ drag = { sx:e.clientX, sy:e.clientY, tx:UI.mv.x, ty:UI.mv.y, moved:false }; }
+    else if(pts.size===2){ const [a,b] = [...pts.values()]; pinch = { d:Math.hypot(a.x-b.x,a.y-b.y), k:UI.mv.k }; if(drag) drag.moved = true; }
+  });
+  svg.addEventListener("pointermove", e => {
+    if(!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    const scale = 1000 / svg.getBoundingClientRect().width;
+    if(pts.size===2 && pinch){
+      const [a,b] = [...pts.values()], d = Math.hypot(a.x-b.x,a.y-b.y);
+      const c = svgPoint(svg, (a.x+b.x)/2, (a.y+b.y)/2);
+      zoomAt(c.x, c.y, (pinch.k * d / pinch.d) / UI.mv.k);
+    } else if(drag){
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if(Math.abs(dx)+Math.abs(dy) > 8) drag.moved = true;
+      if(drag.moved){ UI.mv.x = drag.tx + dx*scale; UI.mv.y = drag.ty + dy*scale; applyMapTransform(); }
+    }
+  });
+  const end = e => {
+    if(!pts.has(e.pointerId)) return;
+    if(drag && !drag.moved && pts.size===1 && e.type==="pointerup") mapTap(svg, e.clientX, e.clientY);
+    pts.delete(e.pointerId);
+    if(pts.size<2) pinch = null;
+    if(pts.size===0) drag = null;
+    else if(pts.size===1){ const [p] = [...pts.values()]; drag = { sx:p.x, sy:p.y, tx:UI.mv.x, ty:UI.mv.y, moved:true }; }
+  };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("wheel", e => { e.preventDefault(); const c = svgPoint(svg, e.clientX, e.clientY); zoomAt(c.x, c.y, e.deltaY<0 ? 1.25 : 0.8); }, { passive:false });
+}
+function mapTap(svg, cx, cy){
+  const sp = svgPoint(svg, cx, cy), v = UI.mv;
+  const pos = { x: Math.round((sp.x - v.x)/v.k), y: Math.round((sp.y - v.y)/v.k) };
+  if(UI.placing){
+    const pl = UI.placing;
+    if(pl.type==="item"){ S.pins[pl.id] = pos; UI.sel = pl.id; toast("📍 Pin gesetzt"); }
+    else if(pl.type==="move"){ const cp = S.customPins.find(p => p.id===pl.id); if(cp){ cp.x = pos.x; cp.y = pos.y; } UI.sel = pl.id; toast("📍 Pin verschoben"); }
+    else { const c = catById(pl.cat), n = S.customPins.filter(p => p.cat===pl.cat).length + 1;
+      const id = "cp_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+      S.customPins.push({ id, cat:pl.cat, x:pos.x, y:pos.y, label:`${c.name} #${n}`, done:false }); UI.sel = id; toast("📍 Markierung gesetzt"); }
+    UI.placing = null; save(); keepScroll(renderMapView); return;
+  }
+  const el = document.elementFromPoint(cx, cy), pin = el && el.closest && el.closest("[data-pin]");
+  UI.sel = pin ? pin.dataset.pin : null;
+  drawPins(); renderPinPanel();
+}
+function renderPinPanel(){
+  const box = document.getElementById("pinPanel"); if(!box) return;
+  const id = UI.sel;
+  if(!id){ box.innerHTML = `<div class="note">Tippe auf einen Pin für Details. Ziehen = verschieben, Pinch/Mausrad oder +/− = zoomen.</div>`; return; }
+  const it = itemById(id);
+  if(it){
+    const { c, i } = it, pos = pinPos(i.id), reg = i.region ? DATA.regions.find(r => r.id===i.region) : null;
+    box.innerHTML = `<h4>${c.icon} ${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</h4>
+      <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>
+      ${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}
+      ${pos && !S.pins[i.id]?`<div class="note" style="margin-top:6px">≈ Ungefähre Position aus der Ortsbeschreibung. Setze den Pin genau, sobald du den Ort gefunden hast.</div>`:""}
+      ${!pos?`<div class="note" style="margin-top:6px">Noch kein Pin gesetzt.</div>`:""}
+      <div class="btn-row">
+        <button class="btn ${S.items[i.id]?"sec":"teal"}" data-item="${i.id}">${S.items[i.id]?"✓ Erledigt – zurücknehmen":"✓ Als erledigt abhaken"}</button>
+        <button class="btn sec" data-placeitem="${i.id}">📍 ${S.pins[i.id]?"Pin verschieben":"Pin genau setzen"}</button>
+        ${S.pins[i.id]?`<button class="btn danger" data-delpin="${i.id}">🗑️ Pin entfernen</button>`:""}
+        <button class="btn sec" data-showmap="${c.id}" data-spot="${esc(i.name)}">🌐 Externe Karte</button>
+      </div>`;
+    return;
+  }
+  const cp = S.customPins.find(p => p.id===id);
+  if(!cp){ UI.sel = null; return renderPinPanel(); }
+  const c = catById(cp.cat) || { icon:"📍", name:"Markierung" };
+  box.innerHTML = `<h4>${c.icon} ${esc(cp.label)}</h4><div class="note">Eigene Markierung · ${esc(c.name)}</div>
+    <div class="btn-row">
+      <button class="btn ${cp.done?"sec":"teal"}" data-cpdone="${cp.id}">${cp.done?"✓ Gefunden – zurücknehmen":"✓ Als gefunden markieren"}</button>
+      <button class="btn sec" data-cprename="${cp.id}">✏️ Umbenennen</button>
+      <button class="btn sec" data-cpmove="${cp.id}">📍 Verschieben</button>
+      <button class="btn danger" data-cpdel="${cp.id}">🗑️ Löschen</button>
+    </div>`;
+}
+function renderMapView(){
+  const cats = [["all","Alle"], ...DATA.collectibles.map(c => [c.id, c.icon+" "+c.name])];
+  const pins = allPins(), placed = pins.filter(p => p.pos), unplaced = pins.filter(p => !p.pos && p.kind==="item");
+  const pl = UI.placing;
+  let plName = "";
+  if(pl){ plName = pl.type==="item" ? (itemById(pl.id)||{i:{name:""}}).i.name : pl.type==="move" ? ((S.customPins.find(p=>p.id===pl.id)||{}).label||"") : "neue Markierung: " + catById(pl.cat).name; }
+  document.getElementById("v-collect").innerHTML = `
+    <h1 class="page-title">Sammelobjekte</h1>
+    <p class="page-sub">Eigene Karte – funktioniert offline</p>
+    ${segHtml()}
+    <div class="chips">${cats.map(([k,l]) => `<button class="chip teal ${UI.mapCat===k?"on":""}" data-mapfilter="${k}">${esc(l)}</button>`).join("")}</div>
+    ${pl?`<div class="place-banner"><span>👆 Tippe auf die Karte: <b>${esc(plName)}</b></span><button data-cancelplace="1">Abbrechen</button></div>`:""}
+    <div class="map-wrap">
+      ${mapSvg()}
+      <div class="map-zoom"><button data-zoom="1.5" aria-label="Hineinzoomen">+</button><button data-zoom="0.67" aria-label="Herauszoomen">−</button><button data-zoom="reset" aria-label="Ansicht zurücksetzen" style="font-size:16px">⟲</button></div>
+      <div class="map-hint">Schematisch · nicht maßstabsgetreu</div>
+    </div>
+    <div class="legend"><span><i style="background:#0b0614;border:2px solid var(--pink)"></i>offen</span><span><i style="background:#19e3d0"></i>erledigt</span><span><i style="border:2px dashed var(--muted)"></i>≈ ungefähr</span><span>${placed.length} Pins sichtbar</span></div>
+    <div class="card pin-panel" id="pinPanel" style="margin-top:12px"></div>
+    <button class="btn" data-addcustom="1">➕ Eigene Markierung setzen${UI.mapCat!=="all"?" ("+esc(catById(UI.mapCat).name)+")":""}</button>
+    ${unplaced.length?`<h3 class="sec">Noch ohne Pin (${unplaced.length})</h3>
+      <p class="note" style="margin-top:-4px">Antippen, dann auf der Karte die Stelle antippen, an der du den Ort gefunden hast.</p>
+      <div class="unplaced">${unplaced.map(p => `<button data-placeitem="${p.key}">${S.items[p.key]?"✓ ":"📍 "}${esc(p.label)}</button>`).join("")}</div>`:""}
+    <p class="note" style="margin-top:14px">Die Karte ist eine eigene, vereinfachte Skizze der 6 Regionen von Leonida – keine offizielle Karte. Genaue Pins setzt du selbst; sie werden mit deinem Fortschritt gespeichert und exportiert.</p>`;
+  const svg = document.getElementById("lmap");
+  if(pl) svg.classList.add("placing");
+  applyMapTransform(); drawPins(); renderPinPanel(); bindMap();
+}
+function showItemOnMap(id){
+  const it = itemById(id); if(!it) return;
+  UI.collectMode = "map"; UI.mapCat = it.c.id; UI.sel = id;
+  const pos = pinPos(id);
+  UI.placing = pos ? null : { type:"item", id };
+  renderMapView();
+  if(pos) centerOn(pos, 2.5);
+  window.scrollTo(0, 0);
+  if(!pos) toast("Noch kein Pin – tippe auf die Karte, um ihn zu setzen");
 }
 
 function catMap(id){ return DATA.catMaps[id] || DATA.catMaps._default; }
@@ -1067,7 +1297,7 @@ function updateHeader(){ const st = trophyStats(); document.getElementById("hdrC
 function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0,y); }
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("button, [data-step], [data-setting], [data-showmap], a, label");
+  const el = e.target.closest("button, [data-step], [data-setting], [data-showmap], [data-showitem], a, label");
   if(!el) return;
   const d = el.dataset;
   if(d.view){ show(d.view); return; }
@@ -1087,6 +1317,19 @@ document.addEventListener("click", e => {
   if(d.type){ UI.type = d.type; renderTrophies(); return; }
   if(d.step){ S.roadmap[d.step] = !S.roadmap[d.step]; if(!S.roadmap[d.step]) delete S.roadmap[d.step]; save(); keepScroll(renderRoadmap); return; }
   if(d.region){ UI.region = d.region; keepScroll(renderCollect); return; }
+  if(d.cmode){ UI.collectMode = d.cmode; UI.placing = null; renderCollect(); window.scrollTo(0,0); return; }
+  if(d.mapcat){ UI.collectMode = "map"; UI.mapCat = d.mapcat; UI.sel = null; UI.placing = null; UI.mv = {x:0,y:0,k:1}; renderCollect(); window.scrollTo(0,0); return; }
+  if(d.showitem){ showItemOnMap(d.showitem); return; }
+  if(d.mapfilter){ UI.mapCat = d.mapfilter; UI.sel = null; UI.placing = null; keepScroll(renderMapView); return; }
+  if(d.zoom){ if(d.zoom==="reset"){ UI.mv = {x:0,y:0,k:1}; applyMapTransform(); drawPins(); } else zoomAt(500, 500, +d.zoom); return; }
+  if(d.placeitem){ UI.placing = { type:"item", id:d.placeitem }; UI.sel = d.placeitem; if(UI.mapCat!=="all" && itemById(d.placeitem).c.id!==UI.mapCat) UI.mapCat = itemById(d.placeitem).c.id; renderMapView(); window.scrollTo(0,0); return; }
+  if(d.cancelplace){ UI.placing = null; keepScroll(renderMapView); return; }
+  if(d.addcustom){ if(UI.mapCat==="all"){ toast("Wähle oben zuerst eine Kategorie"); return; } UI.placing = { type:"custom", cat:UI.mapCat }; renderMapView(); window.scrollTo(0,0); return; }
+  if(d.delpin){ delete S.pins[d.delpin]; save(); toast("Pin entfernt"); keepScroll(renderMapView); return; }
+  if(d.cpdone){ const cp = S.customPins.find(p => p.id===d.cpdone); if(cp){ cp.done = !cp.done; save(); } keepScroll(renderMapView); return; }
+  if(d.cpmove){ UI.placing = { type:"move", id:d.cpmove }; renderMapView(); window.scrollTo(0,0); return; }
+  if(d.cprename){ const cp = S.customPins.find(p => p.id===d.cprename); if(cp){ const n = prompt("Name der Markierung:", cp.label); if(n && n.trim()){ cp.label = n.trim().slice(0,60); save(); keepScroll(renderMapView); } } return; }
+  if(d.cpdel){ if(confirm("Markierung löschen?")){ S.customPins = S.customPins.filter(p => p.id!==d.cpdel); UI.sel = null; save(); keepScroll(renderMapView); } return; }
   if(d.showmap){ openMap(d.showmap, d.spot ? d.spot.replace(/ – (Jason|Lucia).*$/,"") : "", d.alt==="1"); return; }
   if(d.item){ S.items[d.item] = !S.items[d.item]; if(!S.items[d.item]) delete S.items[d.item]; save(); keepScroll(renderCollect); return; }
   if(d.catopen){ UI.catOpen[d.catopen] = UI.catOpen[d.catopen] === false; keepScroll(renderCollect); return; }
@@ -1100,7 +1343,7 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => {
-  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-step],[data-setting],[data-showmap]")){ e.preventDefault(); e.target.click(); }
+  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-step],[data-setting],[data-showmap],[data-showitem]")){ e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("change", e => {
   if(e.target.dataset && e.target.dataset.cntin){ setCounter(e.target.dataset.cntin, e.target.dataset.reg, parseInt(e.target.value,10)||0); keepScroll(renderCollect); }
@@ -1155,7 +1398,7 @@ function resetAll(){
   if(!confirm("Wirklich ALLEN Fortschritt löschen?")) return;
   if(!confirm("Sicher? Das kann nicht rückgängig gemacht werden.")) return;
   S = DEFAULT_STATE(); save();
-  UI.open = {}; UI.catOpen = {};
+  UI.open = {}; UI.catOpen = {}; UI.sel = null; UI.placing = null;
   toast("Fortschritt zurückgesetzt");
   refresh();
 }
