@@ -738,6 +738,7 @@ const DATA = {
     "Die Schwierigkeit pro Trophäe (1–5) ist eine eigene Einschätzung anhand der Beschreibungen, keine offizielle Angabe.",
     "Ein 'ONLINE'-Badge ist eingebaut, wird aber nicht verwendet: Laut allen Quellen gibt es keine Online-Trophäen.",
     "Für Massen-Sammelobjekte (Flamingos, WAiNK, Karten usw.) gibt es noch keine verlässlichen Einzel-Fundortlisten pro Region. Statt erfundener Fundorte gibt es Zähler pro Region plus Links zu interaktiven Karten. Benannte Orte (Meditationen, Nebenfiguren, Schießstände) sind einzeln abhakbar.",
+    "Die echte GTA-6-Karte ist nicht eingebaut (Urheberrecht von Rockstar, und sie war aus der Recherche-Umgebung nicht abrufbar). Stattdessen kannst du unter Sammeln → Eigene Karte ein eigenes Kartenbild laden, z. B. einen PS5-Screenshot der Spielkarte. Es wird nur lokal auf deinem Gerät gespeichert.",
     "Die eigene Karte unter Sammeln ist eine selbst gezeichnete, schematische Skizze der 6 Regionen (nicht maßstabsgetreu, keine offizielle Rockstar-Karte). Ungefähre Pins (gestrichelt, ≈) gibt es nur für Orte, deren Beschreibung eine Region nennt. Alle genauen Pins setzt du selbst – so wird nichts erfunden.",
     "„Externe Karte“ öffnet eine interaktive Fan-Karte (GTABase, Leonida Hub, game-checklists) mit dem passenden Filter, sofern es einen gibt. Einzelne Punkte lassen sich dort nicht direkt anspringen, weil keine Koordinaten vorliegen. Der Ortsname wird eingeblendet, damit du ihn auf der Karte findest. Die Karten brauchen Internet.",
     "Die Regionszuordnung der Meditationsorte ist nur dort gesetzt, wo die Quelle die Region nennt. Die Quellen nennen sonst Countys (Kelly, Mariana, Leonard), deren Zuordnung zu den 6 Regionen unklar ist.",
@@ -749,7 +750,7 @@ const DATA = {
    APP-LOGIK
    ===================================================================== */
 const STORE_KEY = "gta6-trophy-guide-v1";
-const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, pins:{}, customPins:[], settings:{ spoilers:false }, updated:null });
+const DEFAULT_STATE = () => ({ v:1, trophies:{}, roadmap:{}, items:{}, counters:{}, revealed:{}, pins:{}, customPins:[], imgPins:{}, imgCustomPins:[], settings:{ spoilers:false, mapBg:"schema" }, updated:null });
 let S = loadState();
 const UI = { view:"home", filter:"all", type:"all", q:"", open:{}, region:"all", catOpen:{}, collectMode:"list", mapCat:"all", focus:null, sel:null, placing:null, mv:{x:0,y:0,k:1} };
 
@@ -763,8 +764,9 @@ function loadState(){
 function normalize(o){
   const d = DEFAULT_STATE();
   if(!o || typeof o !== "object") return d;
-  for(const k of ["trophies","roadmap","items","counters","revealed","pins"]) d[k] = (o[k] && typeof o[k]==="object" && !Array.isArray(o[k])) ? o[k] : {};
-  d.customPins = Array.isArray(o.customPins) ? o.customPins.filter(p => p && typeof p.x==="number" && typeof p.y==="number") : [];
+  for(const k of ["trophies","roadmap","items","counters","revealed","pins","imgPins"]) d[k] = (o[k] && typeof o[k]==="object" && !Array.isArray(o[k])) ? o[k] : {};
+  const okPins = a => Array.isArray(a) ? a.filter(p => p && typeof p.x==="number" && typeof p.y==="number") : [];
+  d.customPins = okPins(o.customPins); d.imgCustomPins = okPins(o.imgCustomPins);
   d.settings = Object.assign(d.settings, (o.settings && typeof o.settings==="object") ? o.settings : {});
   d.updated = o.updated || null;
   return d;
@@ -1028,6 +1030,44 @@ function renderCollect(){
 }
 
 /* ---------- Eigene Karte ---------- */
+// Eigenes Kartenbild (z. B. Screenshot der Spielkarte von der PS5) – lokal in IndexedDB gespeichert.
+let MAPIMG = null; // { data, w, h }
+const IDB = {
+  open(){ return new Promise((res, rej) => { const r = indexedDB.open("gta6-guide", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); }); },
+  async run(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("kv", mode), rq = fn(tx.objectStore("kv")); tx.oncomplete = () => res(rq && rq.result); tx.onerror = () => rej(tx.error); }); },
+  get(k){ return this.run("readonly", st => st.get(k)); },
+  set(k, v){ return this.run("readwrite", st => st.put(v, k)); },
+  del(k){ return this.run("readwrite", st => st.delete(k)); }
+};
+function useImg(){ return !!MAPIMG && S.settings.mapBg==="img"; }
+function PINS(){ return useImg() ? S.imgPins : S.pins; }
+function CPINS(){ return useImg() ? S.imgCustomPins : S.customPins; }
+function setCPINS(a){ if(useImg()) S.imgCustomPins = a; else S.customPins = a; }
+function MW(){ return 1000; }
+function MH(){ return useImg() ? Math.round(1000 * MAPIMG.h / MAPIMG.w) : 1000; }
+function loadMapImageFile(file){
+  if(!file || !/^image\//.test(file.type)){ toast("Bitte ein Bild auswählen (JPG/PNG)"); return; }
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = async () => {
+    const max = 3200, f = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const w = Math.round(img.naturalWidth*f), h = Math.round(img.naturalHeight*f);
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    const data = cv.toDataURL("image/jpeg", 0.88);
+    try{ await IDB.set("mapImage", { data, w, h }); }catch(e){ toast("Bild konnte nicht gespeichert werden"); return; }
+    MAPIMG = { data, w, h }; S.settings.mapBg = "img"; save();
+    UI.mv = {x:0,y:0,k:1}; UI.sel = null; UI.placing = null;
+    toast("🗺️ Kartenbild gespeichert"); renderCollect();
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Bild konnte nicht gelesen werden"); };
+  img.src = url;
+}
+async function removeMapImage(){
+  if(!confirm("Kartenbild entfernen? Die darauf gesetzten Pins bleiben gespeichert und erscheinen wieder, wenn du ein Bild lädst.")) return;
+  try{ await IDB.del("mapImage"); }catch(e){}
+  MAPIMG = null; S.settings.mapBg = "schema"; save(); UI.mv = {x:0,y:0,k:1}; UI.sel = null; renderCollect();
+}
 const MAP_REGIONS = [
   { id:"port", name:"Port Gellhorn", color:"#ff8a3d", pts:"60,150 420,112 432,300 300,334 180,302 60,262", lx:225, ly:270 },
   { id:"kalaga", name:"Mount Kalaga", color:"#a35cff", pts:"420,112 705,92 722,300 560,334 432,300", lx:570, ly:250 },
@@ -1036,16 +1076,16 @@ const MAP_REGIONS = [
   { id:"vc", name:"Vice City", color:"#ff2e88", pts:"742,522 822,562 842,762 722,802 724,702", lx:784, ly:720 }
 ];
 const KEYS = [[690,852,38,14,-18],[622,882,34,12,-14],[556,904,30,11,-10],[490,918,27,10,-6],[428,928,24,9,-3]];
-function pinPos(id){ return S.pins[id] || DATA.approxPins[id] || null; }
+function pinPos(id){ return useImg() ? (S.imgPins[id] || null) : (PINS()[id] || DATA.approxPins[id] || null); }
 function catById(id){ return DATA.collectibles.find(c => c.id===id); }
 function itemById(id){ for(const c of DATA.collectibles) if(c.items){ const i = c.items.find(x => x.id===id); if(i) return { c, i }; } return null; }
 function allPins(){
   const out = [];
   for(const c of DATA.collectibles) if(c.mode==="list") for(const i of c.items){
     const pos = pinPos(i.id);
-    out.push({ key:i.id, kind:"item", cat:c.id, label:i.name, pos, approx: !S.pins[i.id] && !!pos, done: !!S.items[i.id] });
+    out.push({ key:i.id, kind:"item", cat:c.id, label:i.name, pos, approx: !PINS()[i.id] && !!pos, done: !!S.items[i.id] });
   }
-  for(const p of S.customPins) out.push({ key:p.id, kind:"custom", cat:p.cat, label:p.label, pos:{x:p.x,y:p.y}, approx:false, done:!!p.done });
+  for(const p of CPINS()) out.push({ key:p.id, kind:"custom", cat:p.cat, label:p.label, pos:{x:p.x,y:p.y}, approx:false, done:!!p.done });
   if(UI.focus) return out.filter(p => p.key===UI.focus);
   return out.filter(p => UI.mapCat==="all" || p.cat===UI.mapCat);
 }
@@ -1053,6 +1093,14 @@ function segHtml(){
   return `<div class="seg"><button data-cmode="list" class="${UI.collectMode==="list"?"on":""}">📋 Liste</button><button data-cmode="map" class="${UI.collectMode==="map"?"on":""}">🗺️ Eigene Karte</button></div>`;
 }
 function mapSvg(){
+  if(useImg()){
+    const H = MH();
+    return `<svg id="lmap" viewBox="0 0 1000 ${H}" style="aspect-ratio:${MAPIMG.w}/${MAPIMG.h}" role="img" aria-label="Deine Karte">
+      <defs><style>.pl{font:800 22px -apple-system,Segoe UI,Arial,sans-serif;paint-order:stroke;stroke:#050b18;stroke-width:5px;fill:#fff}</style></defs>
+      <rect width="1000" height="${H}" fill="#050b18"/>
+      <g id="lmapG"><image href="${MAPIMG.data}" x="0" y="0" width="1000" height="${H}" preserveAspectRatio="none"/><g id="lmapPins"></g></g>
+    </svg>`;
+  }
   const water = Array.from({length:21},(_,i)=>`<path d="M${i*50} 0V1000M0 ${i*50}H1000" stroke="rgba(92,242,255,.06)" stroke-width="1"/>`).join("");
   const regs = MAP_REGIONS.map(r => `<polygon points="${r.pts}" fill="${r.color}" fill-opacity=".14" stroke="${r.color}" stroke-opacity=".9" stroke-width="3" stroke-linejoin="round" filter="url(#glow)"/>`).join("");
   const keys = KEYS.map(([x,y,rx,ry,rot]) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${rot} ${x} ${y})" fill="#19e3d0" fill-opacity=".16" stroke="#19e3d0" stroke-width="3" filter="url(#glow)"/>`).join("");
@@ -1090,8 +1138,8 @@ function drawPins(){
 }
 function applyMapTransform(){
   const g = document.getElementById("lmapG"); if(!g) return;
-  const v = UI.mv, max = 0, min = 1000 - 1000*v.k;
-  v.x = Math.min(max, Math.max(min, v.x)); v.y = Math.min(max, Math.max(min, v.y));
+  const v = UI.mv;
+  v.x = Math.min(0, Math.max(MW() - MW()*v.k, v.x)); v.y = Math.min(0, Math.max(MH() - MH()*v.k, v.y));
   g.setAttribute("transform", `translate(${v.x} ${v.y}) scale(${v.k})`);
 }
 function zoomAt(sx, sy, f){
@@ -1101,9 +1149,9 @@ function zoomAt(sx, sy, f){
 }
 function centerOn(pos, k){
   const v = UI.mv; v.k = Math.max(v.k, k||2.5);
-  v.x = 500 - pos.x*v.k; v.y = 500 - pos.y*v.k; applyMapTransform(); drawPins();
+  v.x = MW()/2 - pos.x*v.k; v.y = MH()/2 - pos.y*v.k; applyMapTransform(); drawPins();
 }
-function svgPoint(svg, cx, cy){ const r = svg.getBoundingClientRect(); return { x:(cx-r.left)*1000/r.width, y:(cy-r.top)*1000/r.height }; }
+function svgPoint(svg, cx, cy){ const r = svg.getBoundingClientRect(); return { x:(cx-r.left)*MW()/r.width, y:(cy-r.top)*MH()/r.height }; }
 function bindMap(){
   const svg = document.getElementById("lmap"); if(!svg) return;
   const pts = new Map(); let drag = null, pinch = null;
@@ -1143,11 +1191,11 @@ function mapTap(svg, cx, cy){
   const pos = { x: Math.round((sp.x - v.x)/v.k), y: Math.round((sp.y - v.y)/v.k) };
   if(UI.placing){
     const pl = UI.placing;
-    if(pl.type==="item"){ S.pins[pl.id] = pos; UI.sel = pl.id; toast("📍 Pin gesetzt"); }
-    else if(pl.type==="move"){ const cp = S.customPins.find(p => p.id===pl.id); if(cp){ cp.x = pos.x; cp.y = pos.y; } UI.sel = pl.id; toast("📍 Pin verschoben"); }
-    else { const c = catById(pl.cat), n = S.customPins.filter(p => p.cat===pl.cat).length + 1;
+    if(pl.type==="item"){ PINS()[pl.id] = pos; UI.sel = pl.id; toast("📍 Pin gesetzt"); }
+    else if(pl.type==="move"){ const cp = CPINS().find(p => p.id===pl.id); if(cp){ cp.x = pos.x; cp.y = pos.y; } UI.sel = pl.id; toast("📍 Pin verschoben"); }
+    else { const c = catById(pl.cat), n = CPINS().filter(p => p.cat===pl.cat).length + 1;
       const id = "cp_" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-      S.customPins.push({ id, cat:pl.cat, x:pos.x, y:pos.y, label:`${c.name} #${n}`, done:false }); UI.sel = id; toast("📍 Markierung gesetzt"); }
+      CPINS().push({ id, cat:pl.cat, x:pos.x, y:pos.y, label:`${c.name} #${n}`, done:false }); UI.sel = id; toast("📍 Markierung gesetzt"); }
     UI.placing = null; save(); keepScroll(renderMapView); return;
   }
   const el = document.elementFromPoint(cx, cy), pin = el && el.closest && el.closest("[data-pin]");
@@ -1164,17 +1212,17 @@ function renderPinPanel(){
     box.innerHTML = `<h4>${c.icon} ${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</h4>
       <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>
       ${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}
-      ${pos && !S.pins[i.id]?`<div class="note" style="margin-top:6px">≈ Ungefähre Position aus der Ortsbeschreibung. Setze den Pin genau, sobald du den Ort gefunden hast.</div>`:""}
+      ${pos && !PINS()[i.id]?`<div class="note" style="margin-top:6px">≈ Ungefähre Position aus der Ortsbeschreibung. Setze den Pin genau, sobald du den Ort gefunden hast.</div>`:""}
       ${!pos?`<div class="note" style="margin-top:6px">Noch kein Pin gesetzt.</div>`:""}
       <div class="btn-row">
         <button class="btn ${S.items[i.id]?"sec":"teal"}" data-item="${i.id}">${S.items[i.id]?"✓ Erledigt – zurücknehmen":"✓ Als erledigt abhaken"}</button>
-        <button class="btn sec" data-placeitem="${i.id}">📍 ${S.pins[i.id]?"Pin verschieben":"Pin genau setzen"}</button>
-        ${S.pins[i.id]?`<button class="btn danger" data-delpin="${i.id}">🗑️ Pin entfernen</button>`:""}
+        <button class="btn sec" data-placeitem="${i.id}">📍 ${PINS()[i.id]?"Pin verschieben":"Pin genau setzen"}</button>
+        ${PINS()[i.id]?`<button class="btn danger" data-delpin="${i.id}">🗑️ Pin entfernen</button>`:""}
         <button class="btn sec" data-showmap="${c.id}" data-spot="${esc(i.name)}">🌐 Externe Karte</button>
       </div>`;
     return;
   }
-  const cp = S.customPins.find(p => p.id===id);
+  const cp = CPINS().find(p => p.id===id);
   if(!cp){ UI.sel = null; return renderPinPanel(); }
   const c = catById(cp.cat) || { icon:"📍", name:"Markierung" };
   box.innerHTML = `<h4>${c.icon} ${esc(cp.label)}</h4><div class="note">Eigene Markierung · ${esc(c.name)}</div>
@@ -1190,10 +1238,10 @@ function renderMapView(){
   const pins = allPins(), placed = pins.filter(p => p.pos), unplaced = pins.filter(p => !p.pos && p.kind==="item");
   const pl = UI.placing;
   let plName = "";
-  if(pl){ plName = pl.type==="item" ? (itemById(pl.id)||{i:{name:""}}).i.name : pl.type==="move" ? ((S.customPins.find(p=>p.id===pl.id)||{}).label||"") : "neue Markierung: " + catById(pl.cat).name; }
+  if(pl){ plName = pl.type==="item" ? (itemById(pl.id)||{i:{name:""}}).i.name : pl.type==="move" ? ((CPINS().find(p=>p.id===pl.id)||{}).label||"") : "neue Markierung: " + catById(pl.cat).name; }
   document.getElementById("v-collect").innerHTML = `
     <h1 class="page-title">Sammelobjekte</h1>
-    <p class="page-sub">Eigene Karte – funktioniert offline</p>
+    <p class="page-sub">${useImg()?"Deine GTA-6-Karte":"Eigene Karte"} – funktioniert offline</p>
     ${segHtml()}
     ${UI.focus ? `<div class="place-banner" style="border-color:var(--pink);background:rgba(255,46,136,.12)"><span>🎯 Nur: <b>${esc((itemById(UI.focus)||{i:{name:""}}).i.name)}</b></span><button data-unfocus="1">Alle anzeigen</button></div>`
       : `<div class="chips">${cats.map(([k,l]) => `<button class="chip teal ${UI.mapCat===k?"on":""}" data-mapfilter="${k}">${esc(l)}</button>`).join("")}</div>`}
@@ -1201,7 +1249,16 @@ function renderMapView(){
     <div class="map-wrap">
       ${mapSvg()}
       <div class="map-zoom"><button data-zoom="1.5" aria-label="Hineinzoomen">+</button><button data-zoom="0.67" aria-label="Herauszoomen">−</button><button data-zoom="reset" aria-label="Ansicht zurücksetzen" style="font-size:16px">⟲</button></div>
-      <div class="map-hint">Schematisch · nicht maßstabsgetreu</div>
+      <div class="map-hint">${useImg()?"Dein Kartenbild":"Schematisch · nicht maßstabsgetreu"}</div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>Kartenhintergrund</b>
+      ${MAPIMG ? `<div class="seg" style="margin:8px 0 0"><button data-mapbg="img" class="${useImg()?"on":""}">🖼️ Kartenbild</button><button data-mapbg="schema" class="${!useImg()?"on":""}">✏️ Skizze</button></div>`
+        : `<p class="note" style="margin:6px 0 0">Lade die <b>echte GTA-6-Karte</b> als Bild – am besten einen Screenshot der Pausenmenü-Karte von deiner PS5 (PS-App → Spielaufnahmen). Das Bild bleibt nur auf deinem Gerät und funktioniert offline.</p>`}
+      <label class="btn ${MAPIMG?"sec":"teal"}" for="mapImgFile" style="cursor:pointer">🖼️ ${MAPIMG?"Anderes Kartenbild laden":"Kartenbild laden"}</label>
+      <input type="file" id="mapImgFile" accept="image/*" style="display:none">
+      ${MAPIMG?`<button class="btn danger" data-delmapimg="1">🗑️ Kartenbild entfernen</button>`:""}
+      <p class="note" style="margin:8px 0 0">Pins auf dem Kartenbild und auf der Skizze werden getrennt gespeichert. Das Bild selbst ist nicht im Export enthalten (zu groß) – nach einem Import einfach erneut laden.</p>
     </div>
     <div class="legend"><span><i style="background:#0b0614;border:2px solid var(--pink)"></i>offen</span><span><i style="background:#19e3d0"></i>erledigt</span><span><i style="border:2px dashed var(--muted)"></i>≈ ungefähr</span><span>${placed.length} Pins sichtbar</span></div>
     <div class="card pin-panel" id="pinPanel" style="margin-top:12px"></div>
@@ -1209,7 +1266,7 @@ function renderMapView(){
     ${unplaced.length?`<h3 class="sec">Noch ohne Pin (${unplaced.length})</h3>
       <p class="note" style="margin-top:-4px">Antippen, dann auf der Karte die Stelle antippen, an der du den Ort gefunden hast.</p>
       <div class="unplaced">${unplaced.map(p => `<button data-placeitem="${p.key}">${S.items[p.key]?"✓ ":"📍 "}${esc(p.label)}</button>`).join("")}</div>`:""}`}
-    <p class="note" style="margin-top:14px">Die Karte ist eine eigene, vereinfachte Skizze der 6 Regionen von Leonida – keine offizielle Karte. Genaue Pins setzt du selbst; sie werden mit deinem Fortschritt gespeichert und exportiert.</p>`;
+    ${useImg()?"":`<p class="note" style="margin-top:14px">Die Karte ist eine eigene, vereinfachte Skizze der 6 Regionen von Leonida – keine offizielle Karte. Genaue Pins setzt du selbst; sie werden mit deinem Fortschritt gespeichert und exportiert. Für die echte Karte oben „Kartenbild laden“ nutzen.</p>`}`;
   const svg = document.getElementById("lmap");
   if(pl) svg.classList.add("placing");
   applyMapTransform(); drawPins(); renderPinPanel(); bindMap();
@@ -1322,17 +1379,19 @@ document.addEventListener("click", e => {
   if(d.cmode){ UI.collectMode = d.cmode; UI.placing = null; UI.focus = null; renderCollect(); window.scrollTo(0,0); return; }
   if(d.mapcat){ UI.collectMode = "map"; UI.mapCat = d.mapcat; UI.focus = null; UI.sel = null; UI.placing = null; UI.mv = {x:0,y:0,k:1}; renderCollect(); window.scrollTo(0,0); return; }
   if(d.showitem){ showItemOnMap(d.showitem); return; }
+  if(d.mapbg){ S.settings.mapBg = d.mapbg; save(); UI.mv = {x:0,y:0,k:1}; UI.sel = UI.focus; UI.placing = null; keepScroll(renderMapView); if(UI.focus){ const p = pinPos(UI.focus); if(p) centerOn(p, 2.5); } return; }
+  if(d.delmapimg){ removeMapImage(); return; }
   if(d.unfocus){ UI.focus = null; UI.placing = null; keepScroll(renderMapView); return; }
   if(d.mapfilter){ UI.mapCat = d.mapfilter; UI.sel = null; UI.placing = null; keepScroll(renderMapView); return; }
-  if(d.zoom){ if(d.zoom==="reset"){ UI.mv = {x:0,y:0,k:1}; applyMapTransform(); drawPins(); } else zoomAt(500, 500, +d.zoom); return; }
+  if(d.zoom){ if(d.zoom==="reset"){ UI.mv = {x:0,y:0,k:1}; applyMapTransform(); drawPins(); } else zoomAt(MW()/2, MH()/2, +d.zoom); return; }
   if(d.placeitem){ UI.placing = { type:"item", id:d.placeitem }; UI.sel = d.placeitem; if(UI.mapCat!=="all" && itemById(d.placeitem).c.id!==UI.mapCat) UI.mapCat = itemById(d.placeitem).c.id; renderMapView(); window.scrollTo(0,0); return; }
   if(d.cancelplace){ UI.placing = null; keepScroll(renderMapView); return; }
   if(d.addcustom){ if(UI.mapCat==="all"){ toast("Wähle oben zuerst eine Kategorie"); return; } UI.placing = { type:"custom", cat:UI.mapCat }; renderMapView(); window.scrollTo(0,0); return; }
-  if(d.delpin){ delete S.pins[d.delpin]; save(); toast("Pin entfernt"); keepScroll(renderMapView); return; }
-  if(d.cpdone){ const cp = S.customPins.find(p => p.id===d.cpdone); if(cp){ cp.done = !cp.done; save(); } keepScroll(renderMapView); return; }
+  if(d.delpin){ delete PINS()[d.delpin]; save(); toast("Pin entfernt"); keepScroll(renderMapView); return; }
+  if(d.cpdone){ const cp = CPINS().find(p => p.id===d.cpdone); if(cp){ cp.done = !cp.done; save(); } keepScroll(renderMapView); return; }
   if(d.cpmove){ UI.placing = { type:"move", id:d.cpmove }; renderMapView(); window.scrollTo(0,0); return; }
-  if(d.cprename){ const cp = S.customPins.find(p => p.id===d.cprename); if(cp){ const n = prompt("Name der Markierung:", cp.label); if(n && n.trim()){ cp.label = n.trim().slice(0,60); save(); keepScroll(renderMapView); } } return; }
-  if(d.cpdel){ if(confirm("Markierung löschen?")){ S.customPins = S.customPins.filter(p => p.id!==d.cpdel); UI.sel = null; save(); keepScroll(renderMapView); } return; }
+  if(d.cprename){ const cp = CPINS().find(p => p.id===d.cprename); if(cp){ const n = prompt("Name der Markierung:", cp.label); if(n && n.trim()){ cp.label = n.trim().slice(0,60); save(); keepScroll(renderMapView); } } return; }
+  if(d.cpdel){ if(confirm("Markierung löschen?")){ setCPINS(CPINS().filter(p => p.id!==d.cpdel)); UI.sel = null; save(); keepScroll(renderMapView); } return; }
   if(d.showmap){ openMap(d.showmap, d.spot ? d.spot.replace(/ – (Jason|Lucia).*$/,"") : "", d.alt==="1"); return; }
   if(d.item){ S.items[d.item] = !S.items[d.item]; if(!S.items[d.item]) delete S.items[d.item]; save(); keepScroll(renderCollect); return; }
   if(d.catopen){ UI.catOpen[d.catopen] = UI.catOpen[d.catopen] === false; keepScroll(renderCollect); return; }
@@ -1350,6 +1409,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("change", e => {
   if(e.target.dataset && e.target.dataset.cntin){ setCounter(e.target.dataset.cntin, e.target.dataset.reg, parseInt(e.target.value,10)||0); keepScroll(renderCollect); }
+  if(e.target.id==="mapImgFile"){ loadMapImageFile(e.target.files[0]); e.target.value = ""; return; }
   if(e.target.id==="importFile"){
     const f = e.target.files[0]; if(!f) return;
     const r = new FileReader();
@@ -1408,6 +1468,7 @@ function resetAll(){
 
 /* ---------- Start ---------- */
 updateHeader();
+IDB.get("mapImage").then(v => { if(v && v.data){ MAPIMG = v; if(UI.view==="collect") renderCollect(); } }).catch(() => {});
 const startView = (location.hash||"").replace("#","");
 show(RENDER[startView] ? startView : "home");
 window.addEventListener("hashchange", () => { const v = (location.hash||"").replace("#",""); if(RENDER[v] && v!==UI.view) show(v); });
