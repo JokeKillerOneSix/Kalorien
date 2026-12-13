@@ -204,6 +204,13 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:2px;color:var(--te
 .item-name{font-weight:700}
 .item-loc{font-size:13.5px;color:#d9cbe9;margin-top:2px}
 .item-lm{font-size:12.5px;color:var(--teal);margin-top:2px}
+.item-info{flex:1;min-width:0;cursor:pointer;border-radius:10px}
+.item-info:active{background:rgba(25,227,208,.08)}
+.mapbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;margin-top:8px;padding:8px 12px;border-radius:10px;
+  border:1px solid rgba(25,227,208,.6);background:rgba(25,227,208,.1);color:var(--teal);font-weight:800;font-size:13.5px;cursor:pointer}
+.mapbtn:active{transform:scale(.96)}
+.mapbtn.alt{border-color:var(--line);background:transparent;color:var(--muted)}
+.map-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
 .reg-tag{display:inline-block;font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;color:#1a0612;background:var(--teal);padding:1px 6px;border-radius:5px;margin-left:4px;vertical-align:middle}
 .stepper-row{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid rgba(58,37,88,.6)}
 .stepper-row .rn{flex:1;font-size:14.5px}
@@ -626,8 +633,27 @@ const DATA = {
     { id:"animals", name:"Tiere studiert", icon:"🐊", mode:"counter", total:255, need100:100, trophyNeed:null, note:"100 von 255 für 100 %." }
   ],
 
+  // Interaktive Karte pro Kategorie (öffnet sich beim Tippen auf einen Eintrag).
+  // Einzelne Punkte lassen sich nicht direkt verlinken – die Karte öffnet mit dem passenden Filter.
+  catMaps: {
+    meditation: { name:"GTABase – Meditationsorte", url:"https://www.gtabase.com/gta-6/map/?feature=meditation",
+                  alt:{ name:"Leonida Hub – Meditationsorte", url:"https://leonidahub.org/en/map/meditation-spots" } },
+    strangers:  { name:"GTABase – Interaktive Karte", url:"https://www.gtabase.com/gta-6/map/" },
+    sidechars:  { name:"GTABase – Interaktive Karte", url:"https://www.gtabase.com/gta-6/map/" },
+    ranges:     { name:"GTABase – Karte (Kategorie Shooting Range)", url:"https://www.gtabase.com/gta-6/map/" },
+    flamingo:   { name:"game-checklists – Kokain-Flamingos mit Karte", url:"https://game-checklists.com/gta6/cocaine-flamingos-checklist/",
+                  alt:{ name:"GTABase – Karte (Kategorie Cocaine Flamingo)", url:"https://www.gtabase.com/gta-6/map/" } },
+    cards:      { name:"GTABase – Sammelkarten", url:"https://www.gtabase.com/gta-6/map/?feature=collectible-card" },
+    wainkc:     { name:"GTABase – Karte (Kategorien Waink)", url:"https://www.gtabase.com/gta-6/map/" },
+    stuntsc:    { name:"GTABase – Karte (Kategorie Stunt Jump)", url:"https://www.gtabase.com/gta-6/map/" },
+    _default:   { name:"GTABase – Interaktive Karte", url:"https://www.gtabase.com/gta-6/map/" }
+  },
+
   maps: [
     { name:"GTABase – Interaktive Karte & Sammelobjekt-Tracker", url:"https://www.gtabase.com/gta-6/map/?feature=collectible-card" },
+    { name:"GTABase – Meditationsorte", url:"https://www.gtabase.com/gta-6/map/?feature=meditation" },
+    { name:"Leonida Hub – Meditationsorte", url:"https://leonidahub.org/en/map/meditation-spots" },
+    { name:"game-checklists – Kokain-Flamingos", url:"https://game-checklists.com/gta6/cocaine-flamingos-checklist/" },
     { name:"gmtreks – Interaktive Karte Leonida & Vice City", url:"https://gmtreks.com/gta6/page/01M7Q1508S369P254FNGPPNX41" },
     { name:"gta6map.net – Liste aller Sammelobjekte", url:"https://www.gta6map.net/wiki/gta-6/collections/gta-6-collectibles-list" },
     { name:"PowerPyx – 100 %-Checkliste", url:"https://www.powerpyx.com/gta-6-100-completion-checklist-guide/" },
@@ -682,6 +708,7 @@ const DATA = {
     "Die Schwierigkeit pro Trophäe (1–5) ist eine eigene Einschätzung anhand der Beschreibungen, keine offizielle Angabe.",
     "Ein 'ONLINE'-Badge ist eingebaut, wird aber nicht verwendet: Laut allen Quellen gibt es keine Online-Trophäen.",
     "Für Massen-Sammelobjekte (Flamingos, WAiNK, Karten usw.) gibt es noch keine verlässlichen Einzel-Fundortlisten pro Region. Statt erfundener Fundorte gibt es Zähler pro Region plus Links zu interaktiven Karten. Benannte Orte (Meditationen, Nebenfiguren, Schießstände) sind einzeln abhakbar.",
+    "„Auf Karte zeigen“ öffnet eine externe interaktive Fan-Karte (GTABase, Leonida Hub, game-checklists) mit dem passenden Filter, sofern es einen gibt. Einzelne Punkte lassen sich dort nicht direkt anspringen, weil keine Koordinaten vorliegen. Der Ortsname wird eingeblendet, damit du ihn auf der Karte findest. Die Karten brauchen Internet.",
     "Die Regionszuordnung der Meditationsorte ist nur dort gesetzt, wo die Quelle die Region nennt. Die Quellen nennen sonst Countys (Kelly, Mariana, Leonard), deren Zuordnung zu den 6 Regionen unklar ist.",
     "Bei der Platin-Trophäe und allen anderen Häkchen wird nichts automatisch gesetzt – du hakst selbst ab, was die PS5 dir anzeigt."
   ]
@@ -932,8 +959,9 @@ function renderCollect(){
         const reg = i.region ? DATA.regions.find(r => r.id===i.region) : null;
         return `<div class="item">
           <button class="check ${S.items[i.id]?"on":""}" data-item="${i.id}" aria-label="${esc(i.name)} abhaken" aria-pressed="${!!S.items[i.id]}">✓</button>
-          <div style="flex:1"><div class="item-name">${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</div>
-          <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}</div></div>`;
+          <div class="item-info" data-showmap="${c.id}" data-spot="${esc(i.name)}" role="button" tabindex="0" aria-label="${esc(i.name)} auf der Karte zeigen"><div class="item-name">${esc(i.name)}${reg?`<span class="reg-tag">${esc(reg.name)}</span>`:""}</div>
+          <div class="item-loc">📍 ${esc(i.loc)}</div><div class="item-lm">🧭 ${esc(i.lm)}</div>${i.unconfirmed?`<div style="margin-top:4px">${UNCONF}</div>`:""}
+          <span class="mapbtn">🗺️ Auf Karte zeigen</span></div></div>`;
       }).join("") : "") + `<button class="collapse-btn" data-catopen="${c.id}">${open?"▲ Liste einklappen":"▼ Liste anzeigen ("+items.length+")"}</button>`
       : `<div class="note" style="padding:8px 0">Keine Einträge mit sicherer Zuordnung zu dieser Region.</div>`;
     } else {
@@ -948,6 +976,10 @@ function renderCollect(){
     return `<div class="card" id="cat-${c.id}">
       <div class="cat-head"><h4>${c.icon} ${esc(c.name)}</h4><span class="cat-count">${p.done}${p.total!=null?" / "+p.total:""}</span></div>
       <div class="cat-meta">${R!=="all"?`Gesamt: ${tot.done} / ${tot.total} · `:""}${goals?goals+" · ":""}${esc(c.note||"")}</div>
+      <div class="map-row">
+        <button class="mapbtn" data-showmap="${c.id}">🗺️ Karte: ${esc(catMap(c.id).name)}</button>
+        ${catMap(c.id).alt?`<button class="mapbtn alt" data-showmap="${c.id}" data-alt="1">Alternative: ${esc(catMap(c.id).alt.name)}</button>`:""}
+      </div>
       <div class="bar small teal"><i style="width:${pct}%"></i></div>
       ${body}
     </div>`;
@@ -959,6 +991,14 @@ function renderCollect(){
     ${cats}
     <h3 class="sec">Interaktive Karten</h3>
     <div class="card map-links">${DATA.maps.map(mp => `<a href="${esc(mp.url)}" target="_blank" rel="noopener">🗺️ ${esc(mp.name)} ↗</a>`).join("")}</div>`;
+}
+
+function catMap(id){ return DATA.catMaps[id] || DATA.catMaps._default; }
+function openMap(catId, spot, alt){
+  const m = catMap(catId);
+  const target = alt && m.alt ? m.alt : m;
+  window.open(target.url, "_blank", "noopener");
+  toast(spot ? `🗺️ Karte geöffnet – suche dort nach „${spot}“` : `🗺️ ${target.name} geöffnet`);
 }
 
 /* ---------- Render: Tipps ---------- */
@@ -1027,7 +1067,7 @@ function updateHeader(){ const st = trophyStats(); document.getElementById("hdrC
 function keepScroll(fn){ const y = window.scrollY; fn(); window.scrollTo(0,y); }
 
 document.addEventListener("click", e => {
-  const el = e.target.closest("button, [data-step], [data-setting], a, label");
+  const el = e.target.closest("button, [data-step], [data-setting], [data-showmap], a, label");
   if(!el) return;
   const d = el.dataset;
   if(d.view){ show(d.view); return; }
@@ -1047,6 +1087,7 @@ document.addEventListener("click", e => {
   if(d.type){ UI.type = d.type; renderTrophies(); return; }
   if(d.step){ S.roadmap[d.step] = !S.roadmap[d.step]; if(!S.roadmap[d.step]) delete S.roadmap[d.step]; save(); keepScroll(renderRoadmap); return; }
   if(d.region){ UI.region = d.region; keepScroll(renderCollect); return; }
+  if(d.showmap){ openMap(d.showmap, d.spot ? d.spot.replace(/ – (Jason|Lucia).*$/,"") : "", d.alt==="1"); return; }
   if(d.item){ S.items[d.item] = !S.items[d.item]; if(!S.items[d.item]) delete S.items[d.item]; save(); keepScroll(renderCollect); return; }
   if(d.catopen){ UI.catOpen[d.catopen] = UI.catOpen[d.catopen] === false; keepScroll(renderCollect); return; }
   if(d.cnt){ setCounter(d.cnt, d.reg, ((S.counters[d.cnt]||{})[d.reg]||0) + (+d.d)); keepScroll(renderCollect); return; }
@@ -1059,7 +1100,7 @@ document.addEventListener("click", e => {
   }
 });
 document.addEventListener("keydown", e => {
-  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-step],[data-setting]")){ e.preventDefault(); e.target.click(); }
+  if((e.key==="Enter"||e.key===" ") && e.target.matches("[data-step],[data-setting],[data-showmap]")){ e.preventDefault(); e.target.click(); }
 });
 document.addEventListener("change", e => {
   if(e.target.dataset && e.target.dataset.cntin){ setCounter(e.target.dataset.cntin, e.target.dataset.reg, parseInt(e.target.value,10)||0); keepScroll(renderCollect); }
