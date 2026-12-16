@@ -1,6 +1,6 @@
 // Service Worker des GTA-VI-Trophäen-Guides: macht die App offline nutzbar.
 // Seite: zuerst aus dem Netz (damit Updates ankommen), ohne Netz aus dem Cache.
-const CACHE = 'gta6-guide-v1';
+const CACHE = 'gta6-guide-v2';
 const ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
